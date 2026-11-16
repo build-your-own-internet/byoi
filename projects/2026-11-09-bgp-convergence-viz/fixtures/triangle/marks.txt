@@ -1,0 +1,8 @@
+22:50:18.678 MARK start bird on a b c
+22:50:27.222 MARK disable a.bgp_b
+22:50:30.410 MARK enable a.bgp_b
+22:50:38.685 MARK iptables DROP on b
+22:51:01.238 MARK iptables flush on b
+22:51:41.918 MARK a.bgp_b established again after 38s
+22:51:45.263 MARK docker kill c
+22:51:49.416 MARK end
