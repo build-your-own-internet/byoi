@@ -1,0 +1,24 @@
+title: "bgp-1 final: BGP configs for the server-s3 to client-c1 path"
+description: |
+  The bgp-1 final lab only had BIRD BGP configs for router-c3 and router-z6.
+  Add configs for router-z7, router-t5, router-t8, router-s2 and router-s3 in
+  future/bgp-1/final/routers/ so that server-s3 can ping client-c1.
+
+  Path (from docker-compose.yml):
+  server-s3 -> s3 -(9.2)- s2 -(3.9)- t8 -(3.5.8)- t5 -(2.3)- z7 -(2.6.7)- z6 -(2.1)- c3 -> client-c1
+severity: medium
+type: feature
+status: closed
+solution: |
+  Added router-z7.conf, router-t5.conf, router-t8.conf, router-s2.conf and
+  router-s3.conf in future/bgp-1/final/routers/, and a bgp_z7 session in
+  router-z6.conf. Each router is its own AS: the first octet of its company's
+  address block times 100, plus the router number (Comcast 1xx, Zayo 2xx,
+  Telia 3xx, Supercorp 9xx), which keeps the existing 103 and 206.
+
+  Also cleaned stale comments: wrong "Router T5 (AS400)" headers in
+  router-c3.conf and router-z6.conf, commented-out `next hop self;` lines, and
+  OSPF/RIP mentions in the kernel export comment.
+
+  Tested on the rebuilt final lab: all 12 BGP sessions Established, and
+  `ping -c3 1.1.0.200` from server-s3 got 3/3 replies.

@@ -1,0 +1,39 @@
+title: "bgp-1 test-data/ip-addresses.txt is stale after the DNS containers were removed"
+description: |
+  bin/byoi-validate pings every address in future/bgp-1/test-data/ip-addresses.txt
+  from each host in test-data/systems.txt. The bgp-1 lab replaced its DNS and
+  resolver containers with plain servers (d259c33 and later edits), but
+  ip-addresses.txt still lists the old addresses, so byoi-validate will report
+  failures that aren't routing problems.
+
+  Compared against future/bgp-1/docker-compose.yml:
+
+  Listed but no longer in the lab (16):
+    1.2.0.100 100.0.1.100 101.0.1.100 101.0.1.101 102.0.1.100 3.4.0.4
+    4.1.0.100 4.1.0.101 8.1.0.100 8.2.0.100 9.1.0.100 9.2.0.100 9.3.0.10
+    103.0.1.4 103.0.1.100 103.0.1.101
+
+  In the lab but not listed (9):
+    1.2.0.11 (server-c1), 9.3.0.11 (server-s1), 9.1.0.13 (server-s3),
+    9.2.0.12 (server-s2), 100.0.1.11 (server-i1), 102.0.1.11 (server-v1),
+    101.0.1.11 (server-n1), 101.0.1.12 (server-n2), 8.1.0.14 (server-g4)
+
+  Also, test-data/dns-names.txt is deleted in the working tree, but
+  byoi-validate still runs `cat test-data/dns-names.txt`. It then skips the
+  name tests, but prints a cat error first.
+
+  Fix: regenerate ip-addresses.txt from docker-compose.yml, and decide whether
+  byoi-validate should tolerate a missing dns-names.txt.
+severity: low
+type: bug
+status: fixed
+solution: |
+  Regenerated future/bgp-1/test-data/ip-addresses.txt from docker-compose.yml:
+  all 83 addresses in the lab, one per line, sorted. This removed exactly the
+  16 stale addresses and added the 9 new servers listed above.
+
+  No change for dns-names.txt: byoi-validate has no `set -e`, so the missing
+  file only prints a cat error and the name tests are skipped. Chapters 1.2
+  and 1.3 already work this way with no dns-names.txt.
+
+  Tested: byoi-validate passed all 332 pings after `byoi-rebuild --final`.

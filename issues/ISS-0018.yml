@@ -1,0 +1,36 @@
+title: "bgp-1 final: BIRD logs go nowhere, so routing changes can't be traced"
+description: |
+  None of the configs in future/bgp-1/final/routers/ has a `log` statement.
+  BIRD runs as a daemon, so its messages (including `debug protocols all`
+  output) are not written anywhere and `docker logs` only shows the
+  start-up script.
+
+  During the iptables experiment on router-z7, the only way to see why z8
+  dropped its z7 session ("BGP Error: Hold timer expired" at 22:36:00.363)
+  was to poll `birdc show protocols`.
+
+  Configure every router in final/routers/ (bird.conf and all 21
+  router-*.conf) for maximum logging: every message class, every debug
+  category, and timestamps precise enough to time failover.
+severity: medium
+type: feature
+status: fixed
+solution: |
+  Replaced the "debug protocols all;" header in final/routers/bird.conf and
+  all 21 router-*.conf with:
+
+    log "/var/log/bird.log" all;   # every message class
+    debug protocols all;          # states, routes, filters, interfaces, events, packets
+    debug channels all;
+    debug tables all;
+    debug commands 2;             # every birdc command
+
+  Timestamps are left at BIRD 3's default log format, `iso long ms`. Left
+  out `debug latency`, which the BIRD 3 docs call a developer tool for
+  internal scheduler events, to keep off unless needed. Source:
+  https://bird.network.cz/?get_doc&v=30&f=bird-3.html (global options).
+
+  Tested in a throwaway container with BIRD 3.2.0: all 22 configs pass
+  `bird -p`, and running router-z8.conf wrote 122 lines to
+  /var/log/bird.log within 4 s, including protocol traces and CLI connects.
+  The live lab picks up the change after `byoi-rebuild --final`.

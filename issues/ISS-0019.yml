@@ -1,0 +1,21 @@
+title: "bgp-1: BGP convergence visualizer built from router logs"
+description: |
+  Build an HTML/JavaScript/CSS visualizer for the bgp-1 lab, along the lines
+  of future/bgp-2/viz/. It should pull BIRD logs from every router, starting
+  at the time the network was built with `byoi-rebuild`, and show how BGP
+  converges:
+
+  - which BGP sessions come up and which are lost, and why
+  - how routing tables are rebuilt after a failure
+  - BGP timers (hold, keepalive, connect retry) and when they fire
+  - other relevant messages passed between routers (OPEN, UPDATE,
+    KEEPALIVE, NOTIFICATION, withdrawals)
+
+  Goal: a clear, crisp demo for learners studying the BGP protocol.
+
+  Depends on ISS-0018 (routers log everything to /var/log/bird.log).
+
+  Being designed with /architect: research, spec, grill, plan.
+severity: medium
+type: feature
+status: open

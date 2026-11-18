@@ -93,6 +93,9 @@ else
     cp /init/bird.conf "$BIRD_CONF_FILE"
 fi
 
+cp /init/kill-a-router.sh ~
+chmod 700 ~/kill-a-router.sh
+
 mkdir -p /run/bird
 /usr/sbin/bird -c $BIRD_CONF_FILE
 

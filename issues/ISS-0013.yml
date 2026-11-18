@@ -1,0 +1,32 @@
+title: "Chapter 1.4 BIRD configs and README examples fail to parse under bird3"
+description: |
+  Commit a0e74b6 on bgp-chapter-1 switches
+  chapters/1.4-automatic-route-configuration/Dockerfile_router.jinja2 from
+  bird-bgp to bird3, but the chapter still uses the older protocol-level
+  import/export syntax. origin/main still installs bird-bgp, so this affects
+  bgp-chapter-1 only until that branch merges.
+
+  Parse check with `bird -p -c` on BIRD 3.2.0 (running in the bgp-1 router-c3
+  container) fails for all 3 files in final/:
+
+    bird.conf:      /tmp/f.conf:18:3 syntax error, unexpected IMPORT
+    bird-rip.conf:  /tmp/f.conf:18:3 syntax error, unexpected IMPORT
+    bird-ospf.conf: /tmp/f.conf:18:3 syntax error, unexpected IMPORT
+
+  Line 18 is `import none;` directly inside `protocol kernel`. BIRD 3 expects
+  it inside an `ipv4 { ... };` channel block. final/router-start-up.sh runs
+  bird with this config, so bird is expected to exit at start-up in the final
+  lab. Only the first error per file is known; each file may have others.
+
+  chapters/1.4-automatic-route-configuration/README.md teaches the same syntax
+  (for example lines 115-118 and 711-714), so students following the chapter
+  would hit the same error.
+
+  future/nat-gateway/Dockerfile_router.jinja2 got the same package switch in
+  a0e74b6 and has not been checked.
+
+  To do: either keep chapter 1.4 on a BIRD version that accepts this syntax, or
+  port final/*.conf and the README examples to BIRD 3 and re-test the chapter.
+severity: high
+type: bug
+status: open

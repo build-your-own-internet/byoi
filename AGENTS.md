@@ -1,4 +1,53 @@
-# Project Instructions for Claude
+# Build Your Own Internet
+
+## Why
+
+A hands-on curriculum for learning how the internet is put together. Readers
+build a small internet out of Docker containers, chapter by chapter, and use
+common industry tools to watch the traffic. See `README.md` for the approach
+and `CONTRIBUTING.md` for how chapters are written.
+
+## What
+
+- `chapters/`: the curriculum. Each chapter has a `README.md`, a
+  `docker-compose.yml` lab, and often a `final/` directory with the finished
+  artifacts.
+- `future/`: chapters in progress (`bgp-1`, `bgp-2`, `nat-gateway`, ...) and
+  topic notes.
+- `appendix/`: deep dives on concepts that have no build-from-scratch chapter.
+- `bin/`: lab tooling (`byoi-rebuild`, `byoi-validate`, `byoi-visualize`,
+  `hopon`, `byoi-cleanup`).
+- `web/`: the course website (Astro + bun).
+- `celilo/`: the Celilo module that deploys the website; see
+  `celilo/RUNBOOK.md`.
+- `issues/`: the issue tracker, one YAML file per issue (protocol below).
+
+## How
+
+Run the lab tools from a chapter directory, with `bin/` on `PATH`:
+
+```bash
+byoi-rebuild [--final | --exercise] [--record-data]  # build and start the lab
+byoi-validate     # ping every test-data/ address from each test host
+hopon router-c3   # open a shell in a container
+byoi-cleanup      # remove all lab containers and networks
+```
+
+`bin/byoi-rebuild` creates `bin/.venv` on first run; `DEVELOPMENT.md` shows the
+manual setup.
+
+Website: `cd web && bun run dev` (`bun run validate` to typecheck and build,
+`bun run test` to test).
+
+### Gotchas
+
+- `byoi-rebuild` renders every `*.jinja2` in the chapter directory and `init/`
+  into a file without the suffix. The rendered files are build output and are
+  gitignored per chapter; don't commit them.
+- Labs run `bird3` (BIRD 3.2). It needs per-channel blocks
+  (`ipv4 { import all; export all; };`); BIRD 1-style protocol-level
+  `import`/`export` fails to parse. `peer` is a reserved word and can't be a
+  protocol name.
 
 ## Issue Management Protocol
 
@@ -30,6 +79,8 @@ solution: |  # REQUIRED for status: fixed or closed
 - You leave something unimplemented/incomplete
 - Validation catches an error
 - You make a design decision to defer work
+
+Note that requests for new funcitonality are not "problems". We are only talking about defects found in the tooling for BYOI.
 
 If the user says "file an issue" or similar, immediately create the issue file.
 

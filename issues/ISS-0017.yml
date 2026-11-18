@@ -1,0 +1,12 @@
+title: "byoi-visualize hint points at the removed future/border-gateway-protocol directory"
+description: |
+  bin/byoi-visualize prints this when run from a chapter without the visualizer:
+
+    cd future/border-gateway-protocol && byoi-visualize
+
+  That directory was split into future/bgp-1 and future/bgp-2 in 6b05358, and
+  the visualizer (viz/) now lives in future/bgp-2. The hint should name
+  future/bgp-2.
+severity: low
+type: bug
+status: open
