@@ -91,6 +91,14 @@ export class NetworkMap {
     }).observe(box);
   }
 
+  onRouter(choose: (router: string) => void) {
+    this.cy.on("tap", ".router", (e) => choose(e.target.id()));
+  }
+
+  showFilter(filter: string[]) {
+    this.cy.nodes(".router").forEach((n) => void n.toggleClass("chosen", filter.includes(n.id())));
+  }
+
   show(t: Ms) {
     this.cy.batch(() => {
       for (const end of this.bundle.ends) {

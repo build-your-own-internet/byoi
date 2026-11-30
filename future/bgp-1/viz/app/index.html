@@ -37,10 +37,19 @@
     </section>
     <main id="replay" hidden>
       <section id="log-panel">
+        <div class="tools">
+          <div id="filter" role="group" aria-label="Routers shown">
+            <span>Routers</span>
+            <span id="chips"></span>
+            <select id="add-router" aria-label="Add a router to the filter"></select>
+          </div>
+          <label class="log-tool"><input id="hide" type="checkbox" checked /> Hide bookkeeping lines</label>
+          <label class="log-tool">Find <input id="find" type="search" placeholder="text, prefix or router" /></label>
+        </div>
         <div id="log" role="log" aria-label="Merged BIRD logs" tabindex="0">
           <div id="log-space"><div id="log-rows"></div></div>
         </div>
-        <p class="hint">Click a line to move the replay to that moment.</p>
+        <p class="hint">Click a line to move the replay to that moment. Click a router on the map to add it to the filter.</p>
       </section>
       <aside>
         <section id="map-panel">

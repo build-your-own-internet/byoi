@@ -299,8 +299,8 @@ which the map also controls.
 
 #### Slice 5 Milestones
 
-- [ ] **M5.1**: showing bookkeeping gives every line unchanged.
-- [ ] **M5.2**: search and the router filter narrow the log.
+- [x] **M5.1**: showing bookkeeping gives every line unchanged.
+- [x] **M5.2**: search and the router filter narrow the log.
 
 <details>
 <summary>⚙️ <b>Technical details</b></summary>

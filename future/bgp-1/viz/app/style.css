@@ -27,6 +27,10 @@ pre { margin: 0; padding: 10px 12px; background: var(--ground); border-radius: 6
 #scrub { display: block; width: 100%; margin: 0; accent-color: var(--follow); }
 #ticks { display: flex; justify-content: space-between; margin: 0 8px; color: var(--muted); font: 11px var(--mono); }
 select, input[type="search"], input[type="text"] { min-height: 36px; padding: 0 10px; border: 1px solid #c9ccd1; border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
+#filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; }
+#chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border-radius: 999px; background: var(--ground); font: 12.5px var(--mono); }
 .hint { padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 aside { flex: 1 1 38%; min-width: 360px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
 aside > section { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }

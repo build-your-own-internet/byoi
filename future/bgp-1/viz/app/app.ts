@@ -8,6 +8,53 @@ const clock = (t: number) => new Date(t).toISOString().slice(11, 23);
 
 const log = new LogView($("log"), $("log-space"), $("log-rows"));
 let map: NetworkMap | null = null;
+let bundle: Bundle | null = null;
+const view = { filter: [] as string[], hideBookkeeping: true, find: "" };
+
+function showLog() {
+  if (!bundle) return;
+  const find = view.find.toLowerCase();
+  log.show(
+    bundle.lines.filter(
+      (l) =>
+        !(view.hideBookkeeping && l.bookkeeping) &&
+        (view.filter.length === 0 || view.filter.includes(l.router)) &&
+        (find === "" || l.text.toLowerCase().includes(find) || l.router === find),
+    ),
+  );
+  log.goTo(timeline.t);
+}
+
+function setFilter(filter: string[]) {
+  view.filter = filter;
+  const all = bundle?.topology.routers.map((r) => r.name) ?? [];
+  $("chips").replaceChildren(
+    ...filter.map((name) => {
+      const chip = Object.assign(document.createElement("button"), { type: "button", className: "chip", textContent: `${name} ×` });
+      chip.setAttribute("aria-label", `Remove ${name} from the filter`);
+      chip.addEventListener("click", () => setFilter(view.filter.filter((f) => f !== name)));
+      return chip;
+    }),
+  );
+  $("add-router").replaceChildren(
+    new Option(filter.length ? "+ Add router" : `All ${all.length}`, ""),
+    ...all.filter((name) => !filter.includes(name)).map((name) => new Option(name)),
+  );
+  map?.showFilter(filter);
+  showLog();
+}
+
+const toggleRouter = (name: string) =>
+  setFilter(view.filter.includes(name) ? view.filter.filter((f) => f !== name) : [...view.filter, name]);
+$("add-router").addEventListener("change", () => toggleRouter($<HTMLSelectElement>("add-router").value));
+$("hide").addEventListener("change", () => {
+  view.hideBookkeeping = $<HTMLInputElement>("hide").checked;
+  showLog();
+});
+$("find").addEventListener("input", () => {
+  view.find = $<HTMLInputElement>("find").value.trim();
+  showLog();
+});
 
 const timeline = new Timeline(
   {
@@ -30,7 +77,8 @@ function showEmpty(message: string) {
   $("empty-title").textContent = message;
 }
 
-function showBundle(bundle: Bundle) {
+function showBundle(next: Bundle) {
+  bundle = next;
   $("empty").hidden = true;
   $("replay").hidden = false;
   $("timeline").hidden = false;
@@ -44,10 +92,11 @@ function showBundle(bundle: Bundle) {
   $("warnings").replaceChildren(
     ...warnings.map((text) => Object.assign(document.createElement("li"), { textContent: text })),
   );
-  log.show(bundle.lines.filter((l) => !l.bookkeeping));
   map?.cy.destroy();
   map = new NetworkMap($("map"), bundle);
+  map.onRouter(toggleRouter);
   timeline.load(bundle.lines);
+  setFilter(view.filter.filter((f) => bundle!.topology.routers.some((r) => r.name === f)));
 }
 
 let hasReplay = false;

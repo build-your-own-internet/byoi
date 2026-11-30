@@ -206,3 +206,25 @@ Feature: BGP convergence visualizer
       Given router-c2's config names c3 but router-c3's doesn't name c2
       When the learner runs byoi-visualize
       Then the map shows c2's end of the session and no end for c3
+
+  Rule: The log can be narrowed
+
+    Scenario: Showing bookkeeping
+      Given the app is serving the z7 run
+      When the learner turns off "Hide bookkeeping lines"
+      Then the log view shows every line of the selected routers' logs unchanged
+
+    Scenario: Finding text
+      Given the app is serving the z7 run
+      When the learner searches for "Hold timer expired"
+      Then the log view shows only lines containing that text
+
+    Scenario: Choosing routers on the map
+      Given the app is serving the z7 run
+      When the learner clicks z7 and then z8 on the map
+      Then the Log tab shows only z7's and z8's lines
+
+    Scenario: Removing a router
+      Given the filter holds z7 and z8
+      When the learner removes z7
+      Then the Log tab shows only z8's lines
