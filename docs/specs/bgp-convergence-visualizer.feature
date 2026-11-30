@@ -67,6 +67,7 @@ Feature: BGP convergence visualizer
       Given byoi-visualize is serving a replay of a running lab
       When the learner presses "Pull latest logs"
       Then the replay includes lines written since the previous pull
+      And the timeline moves to the newest moment
 
     Scenario: A failed pull keeps the current replay
       Given byoi-visualize is serving a replay
@@ -159,3 +160,49 @@ Feature: BGP convergence visualizer
       When the run is exported
       Then the export succeeds
       And the line appears in the log view when bookkeeping is shown
+
+  Rule: Everything on screen shows the chosen moment
+
+    Scenario: Opening the app
+      Given the app is serving the z7 run
+      When a learner opens the app
+      Then the map shows 21 routers grouped by company with their AS numbers
+      And the map shows 38 sessions and the 6 networks shared by three or more routers
+      And no host and no network with only one router is shown
+      And the timeline is at the newest moment
+      And the browser console shows no errors
+
+    Scenario: The map shows each end's state
+      Given the app is serving the z7 run
+      When the learner moves the timeline to 22:55:00.000
+      Then z8's and t5's ends of their sessions with z7 show as not established
+      And z6's, a4's, n2's, z5's and t6's ends show as established
+
+    Scenario: Choosing a line
+      Given the app is serving the z7 run
+      When the learner clicks z8's "Error: Hold timer expired" line at 22:54:41.838
+      Then the timeline moves to 22:54:41.838
+
+    Scenario: Moving the timeline
+      Given the app is serving the z7 run
+      When the learner moves the timeline to 22:54:41.838
+      Then the log view scrolls to and highlights the first line at or after that time
+      And earlier and later lines stay reachable by scrolling
+
+    Scenario: Skipping a quiet stretch
+      Given "Skip quiet stretches" is on
+      When the timeline plays the quiet stretch from 22:50:00 to 22:51:30
+      Then playback takes under 10 seconds
+      And the clock shows real lab time throughout
+
+  Rule: The map shows the lab the student built
+
+    Scenario: A student's own config
+      Given neither router-c2's nor router-c3's config names the other
+      When the learner runs byoi-visualize
+      Then the map shows no session between c2 and c3
+
+    Scenario: Only one side is configured
+      Given router-c2's config names c3 but router-c3's doesn't name c2
+      When the learner runs byoi-visualize
+      Then the map shows c2's end of the session and no end for c3

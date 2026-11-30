@@ -19,6 +19,27 @@ button:disabled { opacity: 0.6; cursor: default; }
 #empty { margin: 64px auto; padding: 32px; max-width: 520px; display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 #empty h2 { font-size: 18px; }
 pre { margin: 0; padding: 10px 12px; background: var(--ground); border-radius: 6px; font-family: var(--mono); }
+#timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 24px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; }
+#clock { font: 600 18px var(--mono); }
+#track { flex: 1 1 400px; min-width: 0; }
+#bars { display: flex; align-items: flex-end; gap: 1px; height: 32px; margin: 0 8px; }
+#bars i { flex: 1; background: #6b7280; }
+#scrub { display: block; width: 100%; margin: 0; accent-color: var(--follow); }
+#ticks { display: flex; justify-content: space-between; margin: 0 8px; color: var(--muted); font: 11px var(--mono); }
+select, input[type="search"], input[type="text"] { min-height: 36px; padding: 0 10px; border: 1px solid #c9ccd1; border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.hint { padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+aside { flex: 1 1 38%; min-width: 360px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+aside > section { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+#map { width: 100%; aspect-ratio: 1000 / 600; min-height: 240px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 11px; }
+.legend li { display: flex; align-items: center; gap: 5px; }
+.legend .line { width: 22px; border-top: 2.5px solid var(--up); }
+.legend .line.down { border-top: 2.5px dashed var(--down); }
+.legend .dot { width: 8px; height: 8px; border: 1.5px solid #6b7280; border-radius: 50%; }
+.row { cursor: pointer; }
+.row:hover { background: #f4f4f2; }
+.row.current { background: #ede7fd; }
+@media (max-width: 900px) { body { height: auto; } main { flex-direction: column; } #log { height: 60vh; flex: none; } aside { min-width: 0; } }
 main { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px 24px; }
 #log-panel { flex: 1 1 60%; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 #log { flex: 1; min-height: 120px; overflow: auto; font: 12px/20px var(--mono); }

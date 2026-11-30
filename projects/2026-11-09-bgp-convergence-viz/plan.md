@@ -253,11 +253,11 @@ halves.
 
 #### Slice 4 Milestones
 
-- [ ] **M4.1**: the app opens on the newest moment with the right map and no
+- [x] **M4.1**: the app opens on the newest moment with the right map and no
   console errors, and shows what each student config says.
-- [ ] **M4.2**: the map follows the timeline, and log lines and timeline move
+- [x] **M4.2**: the map follows the timeline, and log lines and timeline move
   each other.
-- [ ] **M4.3**: quiet stretches play quickly while the clock stays real.
+- [x] **M4.3**: quiet stretches play quickly while the clock stays real.
 
 <details>
 <summary>⚙️ <b>Technical details</b></summary>

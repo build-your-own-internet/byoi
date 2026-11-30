@@ -22,12 +22,38 @@
       <pre>byoi-rebuild</pre>
       <p>Add <code>--final</code> to start with every router configured.</p>
     </section>
+    <section id="timeline" hidden aria-label="Timeline">
+      <button id="play" type="button" class="primary">Play</button>
+      <output id="clock"></output>
+      <div id="track">
+        <div id="bars" aria-hidden="true"></div>
+        <input id="scrub" type="range" min="0" step="1" aria-label="Moment" />
+        <div id="ticks" aria-hidden="true"></div>
+      </div>
+      <label>Speed
+        <select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option></select>
+      </label>
+      <label><input id="skip" type="checkbox" checked /> Skip quiet stretches</label>
+    </section>
     <main id="replay" hidden>
       <section id="log-panel">
         <div id="log" role="log" aria-label="Merged BIRD logs" tabindex="0">
           <div id="log-space"><div id="log-rows"></div></div>
         </div>
+        <p class="hint">Click a line to move the replay to that moment.</p>
       </section>
+      <aside>
+        <section id="map-panel">
+          <h2>Sessions at <span id="map-time"></span></h2>
+          <div id="map" role="img" aria-label="Map of routers and BGP sessions"></div>
+          <ul class="legend">
+            <li><i class="line up"></i>Established</li>
+            <li><i class="line down"></i>Not established</li>
+            <li>Each half of a line is one router's view</li>
+            <li><i class="dot"></i>Shared network</li>
+          </ul>
+        </section>
+      </aside>
     </main>
     <script type="module" src="./app.ts"></script>
   </body>

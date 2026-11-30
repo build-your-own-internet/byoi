@@ -151,6 +151,7 @@ test("Pulling the latest logs", async () => {
     await page.click("#pull");
     await page.waitForFunction(() => document.querySelectorAll(".row").length === 2);
     expect(await page.locator(".row").last().innerText()).toContain("BGP session established");
+    expect(await page.locator("#clock").innerText()).toBe("22:49:18.500");
   });
 }, 30000);
 
