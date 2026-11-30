@@ -21,8 +21,43 @@ export interface LogLine {
   bookkeeping: boolean;
 }
 
+export interface Topology {
+  routers: { name: string; asn: number | null; company: string }[];
+  networks: { prefix: string; routers: string[] }[]; // every network with a router
+  addresses: { ip: string; router: string; prefix: string }[];
+}
+
+/** One router's side of a BGP session: one BIRD protocol. */
+export interface SessionEnd {
+  router: string;
+  protocol: string;
+  neighbor: string | null; // address
+  neighborRouter: string | null;
+  neighborId: string | null; // router ID from the neighbor's OPEN
+  states: { t: Ms; state: string | null }[]; // null: BIRD isn't running
+  received: { t: Ms; kind: "KEEPALIVE" | "UPDATE" }[];
+  hold: number | null; // seconds
+  keepalive: number | null;
+}
+
+/** The value of a time-ordered list at a moment: the last entry at or before it. */
+export function latest<T extends { t: Ms }>(entries: T[], t: Ms): T | undefined {
+  let low = 0;
+  let high = entries.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (entries[mid]!.t <= t) low = mid + 1;
+    else high = mid;
+  }
+  return entries[low - 1];
+}
+
+export const stateAt = (end: SessionEnd, t: Ms): string | null => latest(end.states, t)?.state ?? null;
+
 export interface Bundle {
   version: 1;
   meta: RunMeta;
+  topology: Topology;
+  ends: SessionEnd[];
   lines: LogLine[];
 }

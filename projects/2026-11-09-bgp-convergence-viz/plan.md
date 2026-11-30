@@ -187,12 +187,12 @@ log lines into per-end state, received messages and timers.
 
 #### Slice 3 Milestones
 
-- [ ] **M3.1**: all 76 ends, their state changes and the two ends'
+- [x] **M3.1**: all 76 ends, their state changes and the two ends'
   disagreement match the fixtures.
-- [ ] **M3.2**: hold and keepalive values come from OPENs and configs, and
+- [x] **M3.2**: hold and keepalive values come from OPENs and configs, and
   neighbors are matched by address.
-- [ ] **M3.3**: unrecognised lines never stop an export.
-- [ ] **M3.4**: a restarted router starts with no earlier session state.
+- [x] **M3.3**: unrecognised lines never stop an export.
+- [x] **M3.4**: a restarted router starts with no earlier session state.
 
 <details>
 <summary>⚙️ <b>Technical details</b></summary>

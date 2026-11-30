@@ -1,0 +1,24 @@
+{
+ "warnings": [],
+ "collectedAt": "2026-11-30T23:19:55.414Z",
+ "routers": [
+  {
+   "name": "a",
+   "running": true,
+   "hasLog": true,
+   "lastLine": null
+  },
+  {
+   "name": "b",
+   "running": true,
+   "hasLog": true,
+   "lastLine": null
+  },
+  {
+   "name": "c",
+   "running": true,
+   "hasLog": true,
+   "lastLine": null
+  }
+ ]
+}

@@ -1,8 +1,10 @@
 // Turns a run directory into a replay bundle.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Bundle, LogLine, RunMeta } from "./bundle.ts";
+import type { Bundle, LogLine, RunMeta, SessionEnd } from "./bundle.ts";
 import { mergeLogs, readLog } from "./log.ts";
+import { readConfig, readTopology } from "./topology.ts";
+import { readSessions } from "./sessions.ts";
 
 async function readText(path: string): Promise<string | null> {
   if (existsSync(path)) return Bun.file(path).text();
@@ -18,6 +20,17 @@ const clock = (t: number) => new Date(t).toISOString().slice(11, 23);
 
 export async function exportRun(runDir: string): Promise<Bundle> {
   const meta: RunMeta = await Bun.file(join(runDir, "run.json")).json();
+  const configs = new Map(
+    await Promise.all(
+      meta.routers.map(async ({ name }) => {
+        const text = await readText(join(runDir, "configs", `router-${name}.conf`));
+        return [name, readConfig(text ?? "")] as const;
+      }),
+    ),
+  );
+  const compose = (await readText(join(runDir, "docker-compose.yml"))) ?? "";
+  const topology = readTopology(compose, configs);
+  const ends: SessionEnd[] = [];
   meta.warnings = [];
   const logs: LogLine[][] = [];
   let bytes = 0;
@@ -28,6 +41,7 @@ export async function exportRun(runDir: string): Promise<Bundle> {
     router.hasLog = content !== null;
     router.lastLine = log.at(-1)?.t ?? null;
     logs.push(log);
+    ends.push(...readSessions(router, log, configs.get(router.name)!, topology));
     const name = `router-${router.name}`;
     if (!router.hasLog) meta.warnings.push(`${name} has no BIRD log.`);
     if (!router.running) {
@@ -39,5 +53,5 @@ export async function exportRun(runDir: string): Promise<Bundle> {
     const mb = Math.round(bytes / 1024 / 1024);
     meta.warnings.push(`The logs total ${mb} MB, so the replay may be slow. Rebuild the lab to start fresh logs.`);
   }
-  return { version: 1, meta, lines: mergeLogs(logs) };
+  return { version: 1, meta, topology, ends, lines: mergeLogs(logs) };
 }

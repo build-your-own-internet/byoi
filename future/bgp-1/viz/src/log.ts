@@ -18,6 +18,9 @@ export function parseLine(text: string): Parsed | null {
 
 // What a learner sees by default: messages, session changes, route changes and
 // errors. Everything else is BIRD's internal bookkeeping.
+/** The first thing BIRD logs each time it starts. */
+export const isStart = (body: string) => /^master\d+\.export-best: Exporter init$/.test(body);
+
 const BUILT_IN = /^(device|kernel|static|master|CLI)/;
 const PROTOCOL_NOISE =
   /^(Scheduling packet|Starting|Started|Initializing|initialized rte_src|new rte_src|rte_src owner|Requesting listen|Listening socket|Enqueueing|Processing interface)/;
