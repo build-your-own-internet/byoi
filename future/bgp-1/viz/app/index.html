@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BGP lab replay</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>BGP lab replay</h1>
+        <p id="summary"></p>
+      </div>
+    </header>
+    <section id="empty" hidden>
+      <h2 id="empty-title"></h2>
+      <p>From <code>future/bgp-1</code>, build a lab and start a new test:</p>
+      <pre>byoi-rebuild</pre>
+      <p>Add <code>--final</code> to start with every router configured.</p>
+    </section>
+    <main id="replay" hidden>
+      <section id="log-panel">
+        <div id="log" role="log" aria-label="Merged BIRD logs" tabindex="0">
+          <div id="log-space"><div id="log-rows"></div></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

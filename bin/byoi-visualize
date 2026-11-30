@@ -1,23 +1,32 @@
 #!/bin/bash
-# Serve the BYOI route-propagation visualizer for the most recent recording.
+# Serve the visualizer that the current chapter ships.
 #
-# Run this from a chapter directory that ships the visualizer (one with a
-# ./viz/ package, e.g. future/border-gateway-protocol). It serves the latest
-# run-*.json recorded by `byoi-rebuild --record-data` and opens your browser.
+# Run this from a chapter directory with a ./viz/ package. Arguments are passed
+# on to that chapter's visualizer.
+#
+#   future/bgp-1: replays the running lab from its routers' BIRD logs.
+#   future/bgp-2: serves the latest run recorded by `byoi-rebuild --record-data`.
 #
 # Examples:
-#   byoi-visualize                 # serve latest run on http://127.0.0.1:8089/
+#   byoi-visualize                 # serve on http://127.0.0.1:8089/
 #   byoi-visualize --port 9000     # serve on a different port
-#
-# To create a recording in the first place:
-#   byoi-rebuild --final --record-data
 
 set -e
+
+# Log-based visualizer (ISS-0019): TypeScript run by bun.
+if [ -f "./viz/package.json" ]; then
+  if ! command -v bun >/dev/null 2>&1; then
+    echo "byoi-visualize needs bun, which isn't installed. Install it with:"
+    echo "  curl -fsSL https://bun.sh/install | bash"
+    exit 1
+  fi
+  exec bun ./viz/src/main.ts "$@"
+fi
 
 if [ ! -d "./viz/byoi_viz" ]; then
   echo "No ./viz package found in $(pwd)."
   echo "Run byoi-visualize from a chapter that ships the visualizer, e.g.:"
-  echo "  cd future/border-gateway-protocol && byoi-visualize"
+  echo "  cd future/bgp-1 && byoi-visualize"
   exit 1
 fi
 

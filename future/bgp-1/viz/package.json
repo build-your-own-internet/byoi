@@ -1,0 +1,14 @@
+{
+  "name": "byoi-bgp-1-viz",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3"
+  }
+}

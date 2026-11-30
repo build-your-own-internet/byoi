@@ -113,7 +113,7 @@ When a session drops, BIRD removes every route learned over it, picks a new
 best route per prefix from the remaining candidates (shortest AS path, then
 lowest neighbor router ID for these equal-length paths), updates the kernel
 table, and sends UPDATEs (new paths or withdrawals) to its other neighbors.
-Observed: when z8 dropped z7, all 13 prefixes it had via z7 moved to i2
+Observed: when z8 dropped z7, all 13 prefixes it had via z7 ended up on i2
 (2.8.0.2) and no kernel routes pointed at z7 afterwards.
 
 ## Architecture / How It Works

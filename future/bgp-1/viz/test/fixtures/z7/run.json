@@ -1,0 +1,110 @@
+{
+ "collectedAt": "2026-11-09T23:08:50Z",
+ "routers": [
+  {
+   "name": "a2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "a3",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "a4",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "c2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "c3",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "g2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "g3",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "g4",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "i2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "n2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "s2",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "s3",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "t5",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "t6",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "t7",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "t8",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "v4",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "z5",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "z6",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "z7",
+   "running": true,
+   "hasLog": true
+  },
+  {
+   "name": "z8",
+   "running": true,
+   "hasLog": true
+  }
+ ]
+}

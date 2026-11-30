@@ -1,0 +1,20 @@
+title: "bgp-1 visualizer: show AS paths (deferred until the basic app works)"
+description: |
+  Deferred from ISS-0019. BIRD's logs don't record AS paths. Once the basic
+  visualizer works, spike the options, then implement the best one:
+
+  - MRT (try first): test in throwaway containers whether BIRD 3.2's
+    mrtdump writes UPDATE contents. So far we only know it accepts the config.
+    Needs config lines on every router, collecting a file, a binary parser,
+    and a new test run.
+  - Rebuild from logs by matching export and import lines across routers by
+    timestamp, with 2 ms of slack. Matches all 1,445 final BGP routes in the z7
+    fixture, but 77 of 4,138 imports during the run have two or more different
+    candidates in that window, so paths during convergence can be wrong and
+    still look plausible. Would have to mark those unknown.
+
+  Agreed display: an always-visible AS path column in the router's route
+  table; pointing at a row highlights the path on the map.
+severity: medium
+type: feature
+status: open

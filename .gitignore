@@ -100,3 +100,7 @@ state.json
 CLAUDE.md
 CLAUDE.local.md
 GEMINI.md
+
+# bgp-1 visualizer: collected runs and dev dependencies
+future/bgp-1/viz/data/
+future/bgp-1/viz/node_modules/

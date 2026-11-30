@@ -1,0 +1,32 @@
+services:
+  router-a:
+    networks:
+      ab:
+        ipv4_address: 10.12.0.11
+      ac:
+        ipv4_address: 10.13.0.11
+  router-b:
+    networks:
+      ab:
+        ipv4_address: 10.12.0.12
+      bc:
+        ipv4_address: 10.23.0.12
+  router-c:
+    networks:
+      bc:
+        ipv4_address: 10.23.0.13
+      ac:
+        ipv4_address: 10.13.0.13
+networks:
+  ab:
+    ipam:
+      config:
+        - subnet: 10.12.0.0/24
+  bc:
+    ipam:
+      config:
+        - subnet: 10.23.0.0/24
+  ac:
+    ipam:
+      config:
+        - subnet: 10.13.0.0/24
