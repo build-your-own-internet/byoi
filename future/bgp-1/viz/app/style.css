@@ -10,6 +10,12 @@ h1, h2, p { margin: 0; }
 h1 { font-size: 18px; }
 h2 { font-size: 14px; }
 header p { color: var(--muted); font-size: 13px; }
+button { min-height: 36px; padding: 0 12px; border: 1px solid #c9ccd1; border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+button.primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--follow); outline-offset: 2px; }
+#notice { padding: 8px 24px; background: #fff1e8; color: #9a3412; }
+#warnings { margin: 0; padding: 8px 24px 8px 40px; max-height: 96px; overflow: auto; background: #fff8e6; color: #6b4700; font-size: 13px; }
 #empty { margin: 64px auto; padding: 32px; max-width: 520px; display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 #empty h2 { font-size: 18px; }
 pre { margin: 0; padding: 10px 12px; background: var(--ground); border-radius: 6px; font-family: var(--mono); }

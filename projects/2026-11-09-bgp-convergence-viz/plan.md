@@ -137,11 +137,11 @@ logging header in the exercise config.
 
 #### Slice 2 Milestones
 
-- [ ] **M2.1**: pulling adds new lines; a failed pull leaves the current
+- [x] **M2.1**: pulling adds new lines; a failed pull leaves the current
   replay usable.
-- [ ] **M2.2**: stopped routers, routers without logs, and logs over 50 MB are
+- [x] **M2.2**: stopped routers, routers without logs, and logs over 50 MB are
   reported, and the replay still opens.
-- [ ] **M2.3**: the exercise lab logs from the start, and `--record-data` in
+- [x] **M2.3**: the exercise lab logs from the start, and `--record-data` in
   bgp-1 says recording isn't needed.
 
 <details>

@@ -19,11 +19,40 @@ function showBundle(bundle: Bundle) {
   const last = bundle.lines.at(-1);
   const span = first && last ? ` · logs ${clock(first.t).slice(0, 8)} – ${clock(last.t).slice(0, 8)}` : "";
   $("summary").textContent = `future/bgp-1 · ${bundle.meta.routers.length} routers${span}`;
+  const { warnings } = bundle.meta;
+  $("warnings").hidden = warnings.length === 0;
+  $("warnings").replaceChildren(
+    ...warnings.map((text) => Object.assign(document.createElement("li"), { textContent: text })),
+  );
   log.show(bundle.lines.filter((l) => !l.bookkeeping));
   log.scrollToEnd();
 }
 
+let hasReplay = false;
+
+async function pull() {
+  const button = $<HTMLButtonElement>("pull");
+  button.disabled = true;
+  let problem = "";
+  try {
+    const response = await fetch("/api/pull", { method: "POST" });
+    if (response.ok) {
+      showBundle(await response.json());
+      hasReplay = true;
+    } else problem = (await response.json()).error;
+  } catch {
+    problem = "byoi-visualize has stopped. Start it again.";
+  }
+  button.disabled = false;
+  if (problem && !hasReplay) showEmpty(problem);
+  $("notice").hidden = !problem || !hasReplay;
+  $("notice").textContent = `Couldn't pull the latest logs: ${problem}`;
+}
+$("pull").addEventListener("click", pull);
+
 const response = await fetch("/api/bundle");
-if (response.ok) showBundle(await response.json());
-else showEmpty((await response.json()).error);
+if (response.ok) {
+  showBundle(await response.json());
+  hasReplay = true;
+} else showEmpty((await response.json()).error);
 document.body.dataset.ready = "true";

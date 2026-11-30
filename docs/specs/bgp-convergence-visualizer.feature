@@ -40,3 +40,55 @@ Feature: BGP convergence visualizer
       When a learner opens the app
       Then the log view shows messages, session state changes, route changes and errors
       And it shows no "already in kernel" line
+
+  Rule: Every router is accounted for
+
+    Scenario: Logs come from running and killed routers
+      Given the bgp-1 lab was built with "byoi-rebuild --final"
+      And router-g4 was stopped with docker kill
+      When the learner runs byoi-visualize
+      Then the run holds a BIRD log for each of the 21 routers
+      And the app shows router-g4 as stopped, with the time of its last log line
+
+    Scenario: A router without a log is reported
+      Given router-z8 has no BIRD log
+      When the learner runs byoi-visualize
+      Then the replay opens with the other 20 routers' logs
+      And the app names router-z8 as having no log
+
+    Scenario: Large logs
+      Given the routers' logs total more than 50 MB
+      When the learner runs byoi-visualize
+      Then it warns about the size and still opens the replay
+
+  Rule: A running replay can be refreshed
+
+    Scenario: Pulling the latest logs
+      Given byoi-visualize is serving a replay of a running lab
+      When the learner presses "Pull latest logs"
+      Then the replay includes lines written since the previous pull
+
+    Scenario: A failed pull keeps the current replay
+      Given byoi-visualize is serving a replay
+      And Docker can't be reached
+      When the learner presses "Pull latest logs"
+      Then the app says the pull failed and why
+      And the current replay stays usable
+
+    Scenario: The lab starts after the app
+      Given the app is open with no replay
+      And the bgp-1 lab has since been built
+      When the learner presses "Pull latest logs"
+      Then the replay opens
+
+  Rule: The lab logs without any recording step
+
+    Scenario: The exercise lab logs from the start
+      Given the bgp-1 lab was built with "byoi-rebuild"
+      When router-c2 starts with the config the exercise ships
+      Then router-c2 writes every BIRD message to its BIRD log
+
+    Scenario: Recording isn't needed in bgp-1
+      When the learner runs "byoi-rebuild --final --record-data" in future/bgp-1
+      Then the lab is built
+      And byoi-rebuild says recording isn't needed because the logs are the recording

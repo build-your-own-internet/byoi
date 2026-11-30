@@ -106,3 +106,102 @@ test("the fixtures are complete run directories", () => {
   expect(existsSync(join(Z7, "docker-compose.yml"))).toBe(true);
   expect([...new Bun.Glob("configs/*.conf").scanSync(Z7)]).toHaveLength(21);
 });
+
+const line2 = line("22:49:18.500", "bgp_c3: BGP session established");
+
+test("Logs come from running and killed routers", async () => {
+  const run = await temp();
+  Bun.spawnSync(["cp", "-r", `${Z7}/.`, run]);
+  const meta = await Bun.file(join(run, "run.json")).json();
+  meta.routers.find((r: { name: string }) => r.name === "g4").running = false;
+  await Bun.write(join(run, "run.json"), JSON.stringify(meta));
+  const bundle = await exportRun(run);
+  expect(new Set(bundle.lines.map((l) => l.router)).size).toBe(21);
+  const last = bundle.lines.findLast((l) => l.router === "g4")!.text.slice(11, 23);
+  await withApp(async () => bundle, async (page) => {
+    expect(await page.locator("#warnings").innerText()).toBe(`router-g4 is stopped. Its last log line is at ${last}.`);
+  });
+}, 30000);
+
+test("A router without a log is reported", async () => {
+  stub = await stubDocker([c2, { id: "z8", service: "router-z8", dir: CHAPTER }]);
+  const out = join(await temp(), "run");
+  await withApp(async () => (await collect(CHAPTER, out), exportRun(out)), async (page) => {
+    expect(await page.locator("#warnings").innerText()).toBe("router-z8 has no BIRD log.");
+    expect(await page.locator(".row").count()).toBe(1);
+  });
+}, 30000);
+
+test("Large logs", async () => {
+  const filler = line("22:49:17.000", "x".repeat(1000)).repeat(51_500);
+  stub = await stubDocker([{ ...c2, log: filler }]);
+  const out = join(await temp(), "run");
+  await collect(CHAPTER, out);
+  const bundle = await exportRun(out);
+  expect(bundle.meta.warnings[0]).toMatch(/total 5\d MB/);
+  expect(bundle.lines).toHaveLength(51_500);
+}, 30000);
+
+test("Pulling the latest logs", async () => {
+  stub = await stubDocker([c2]);
+  const out = join(await temp(), "run");
+  await withApp(async () => (await collect(CHAPTER, out), exportRun(out)), async (page) => {
+    expect(await page.locator(".row").count()).toBe(1);
+    await stub!.set([{ ...c2, log: c2.log + line2 }]);
+    await page.click("#pull");
+    await page.waitForFunction(() => document.querySelectorAll(".row").length === 2);
+    expect(await page.locator(".row").last().innerText()).toContain("BGP session established");
+  });
+}, 30000);
+
+test("A failed pull keeps the current replay", async () => {
+  stub = await stubDocker([c2]);
+  const out = join(await temp(), "run");
+  await withApp(async () => (await collect(CHAPTER, out), exportRun(out)), async (page) => {
+    await stub!.set("unreachable");
+    await page.click("#pull");
+    await page.waitForSelector("#notice:not([hidden])");
+    expect(await page.locator("#notice").innerText()).toContain("Cannot connect to the Docker daemon");
+    expect(await page.locator(".row").count()).toBe(1);
+    await stub!.set([c2]);
+    await page.click("#pull");
+    await page.waitForSelector("#notice", { state: "hidden" });
+  });
+}, 30000);
+
+test("The lab starts after the app", async () => {
+  stub = await stubDocker([]);
+  const out = join(await temp(), "run");
+  await withApp(async () => (await collect(CHAPTER, out), exportRun(out)), async (page) => {
+    expect(await page.locator("#empty").isVisible()).toBe(true);
+    await stub!.set([c2]);
+    await page.click("#pull");
+    await page.waitForSelector("#replay:not([hidden])");
+    expect(await page.locator("#empty").isVisible()).toBe(false);
+  });
+}, 30000);
+
+test("overlapping pulls share one collection", async () => {
+  let loads = 0;
+  const load = async () => (loads++, await Bun.sleep(50), { version: 1 as const, meta: { collectedAt: "", routers: [], warnings: [] }, lines: [] });
+  await withApp(load, async (_page, app) => {
+    await Promise.all([1, 2, 3].map(() => fetch(`${app.url}api/pull`, { method: "POST" })));
+    expect(loads).toBe(2); // startup, then one shared pull
+  });
+}, 30000);
+
+test("The exercise lab logs from the start", async () => {
+  const header = (s: string) => s.slice(0, s.indexOf("# Learn what"));
+  const init = await Bun.file(join(CHAPTER, "init/routers/bird.conf")).text();
+  const final = await Bun.file(join(CHAPTER, "final/routers/bird.conf")).text();
+  expect(header(init)).toContain('log "/var/log/bird.log" all;');
+  expect(header(init).trim()).toBe(header(final).trim());
+});
+
+test("Recording isn't needed in bgp-1", async () => {
+  const script = `import importlib.util as u; s=u.spec_from_file_location("r","${REPO}/bin/byoi-rebuild.py"); m=u.module_from_spec(s); s.loader.exec_module(m); m.record_data("final", 1, 1)`;
+  const python = join(REPO, "bin/.venv/bin/python3");
+  const { stdout, stderr } = Bun.spawnSync([existsSync(python) ? python : "python3", "-c", script], { cwd: CHAPTER });
+  expect(stderr.toString()).toBe("");
+  expect(stdout.toString()).toContain("recording isn't needed here");
+});

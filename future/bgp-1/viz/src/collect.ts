@@ -60,6 +60,7 @@ export async function collect(chapterDir: string, outDir: string): Promise<RunMe
   await mkdir(join(tmp, "configs"));
   try {
     const meta: RunMeta = {
+      warnings: [],
       collectedAt: new Date().toISOString(),
       routers: await Promise.all(
         routers

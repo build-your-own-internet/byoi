@@ -48,6 +48,10 @@ def record_data(config_dir: ConfigDir, duration: float, interval: float):
     browser-based visualization. Skips gracefully if `viz/` isn't present in this
     chapter.
     """
+    if (Path("viz") / "package.json").is_file():
+        print("--> --record-data: recording isn't needed here; the routers' logs "
+              "are the recording. Run byoi-visualize to replay them.")
+        return
     viz_pkg = Path("viz") / "byoi_viz"
     if not viz_pkg.is_dir():
         print(f"--> --record-data: no {viz_pkg} in this chapter; skipping.")

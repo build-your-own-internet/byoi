@@ -33,6 +33,8 @@ Similar to our previous chapters, we're going to approach this one router at a t
 - bird is already installed on all routers without configuration files
 - we are going to create `bird.conf` files for `router-c2` and `router-c3` and see them exchange routes for the networks they're directly connected to
 
+Every router's starting `bird.conf` begins with a few lines that log everything BIRD does to `/var/log/bird.log`. Keep those lines at the top of each configuration you write: `byoi-visualize` replays your network from those logs (it needs [bun](https://bun.sh/) installed).
+
 Drop this configuration into `router-c2`:
 
 ```

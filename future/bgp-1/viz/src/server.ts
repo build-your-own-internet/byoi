@@ -11,12 +11,16 @@ export interface App {
 export async function startServer(port: number, load: () => Promise<Bundle>): Promise<App> {
   let bundle: Bundle | null = null;
   let failure: unknown = null;
+  let pulling: Promise<Bundle> | null = null;
 
-  try {
-    bundle = await load();
-  } catch (e) {
-    failure = e;
-  }
+  // Pulls that overlap share one collection.
+  const pull = () => (pulling ??= load().finally(() => (pulling = null)));
+  const refresh = async () => {
+    bundle = await pull();
+    return bundle;
+  };
+
+  await refresh().catch((e) => (failure = e));
 
   const failed = (e: unknown) =>
     Response.json(
@@ -30,6 +34,15 @@ export async function startServer(port: number, load: () => Promise<Bundle>): Pr
     development: false,
     routes: {
       "/": index,
+      "/api/pull": {
+        POST: async () => {
+          try {
+            return Response.json(await refresh());
+          } catch (e) {
+            return failed(e);
+          }
+        },
+      },
       "/api/bundle": () => (bundle ? Response.json(bundle) : failed(failure)),
     },
     fetch: () => new Response("Not found", { status: 404 }),

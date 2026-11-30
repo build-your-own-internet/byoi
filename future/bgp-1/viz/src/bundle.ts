@@ -11,6 +11,7 @@ export interface RouterRun {
 export interface RunMeta {
   collectedAt: string;
   routers: RouterRun[];
+  warnings: string[];
 }
 
 export interface LogLine {
