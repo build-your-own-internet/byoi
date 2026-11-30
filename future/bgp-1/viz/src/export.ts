@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Bundle, LogLine, RunMeta, SessionEnd } from "./bundle.ts";
 import { mergeLogs, readLog } from "./log.ts";
 import { readConfig, readTopology } from "./topology.ts";
+import { RouteReader } from "./routes.ts";
 import { readSessions } from "./sessions.ts";
 
 async function readText(path: string): Promise<string | null> {
@@ -31,6 +32,7 @@ export async function exportRun(runDir: string): Promise<Bundle> {
   const compose = (await readText(join(runDir, "docker-compose.yml"))) ?? "";
   const topology = readTopology(compose, configs);
   const ends: SessionEnd[] = [];
+  const tables = new RouteReader();
   meta.warnings = [];
   const logs: LogLine[][] = [];
   let bytes = 0;
@@ -41,7 +43,9 @@ export async function exportRun(runDir: string): Promise<Bundle> {
     router.hasLog = content !== null;
     router.lastLine = log.at(-1)?.t ?? null;
     logs.push(log);
-    ends.push(...readSessions(router, log, configs.get(router.name)!, topology));
+    const own = readSessions(router, log, configs.get(router.name)!, topology);
+    ends.push(...own);
+    tables.read(router, log, own);
     const name = `router-${router.name}`;
     if (!router.hasLog) meta.warnings.push(`${name} has no BIRD log.`);
     if (!router.running) {
@@ -53,5 +57,5 @@ export async function exportRun(runDir: string): Promise<Bundle> {
     const mb = Math.round(bytes / 1024 / 1024);
     meta.warnings.push(`The logs total ${mb} MB, so the replay may be slow. Rebuild the lab to start fresh logs.`);
   }
-  return { version: 1, meta, topology, ends, lines: mergeLogs(logs) };
+  return { version: 1, meta, topology, ends, routes: tables.routes, best: tables.best, kernel: tables.kernel, lines: mergeLogs(logs) };
 }

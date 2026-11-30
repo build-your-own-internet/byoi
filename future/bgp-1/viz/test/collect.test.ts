@@ -184,7 +184,7 @@ test("The lab starts after the app", async () => {
 
 test("overlapping pulls share one collection", async () => {
   let loads = 0;
-  const load = async () => (loads++, await Bun.sleep(50), { version: 1 as const, meta: { collectedAt: "", routers: [], warnings: [] }, topology: { routers: [], networks: [], addresses: [] }, ends: [], lines: [] });
+  const load = async () => (loads++, await Bun.sleep(50), { version: 1 as const, meta: { collectedAt: "", routers: [], warnings: [] }, topology: { routers: [], networks: [], addresses: [] }, ends: [], routes: [], best: [], kernel: [], lines: [] });
   await withApp(load, async (_page, app) => {
     await Promise.all([1, 2, 3].map(() => fetch(`${app.url}api/pull`, { method: "POST" })));
     expect(loads).toBe(2); // startup, then one shared pull

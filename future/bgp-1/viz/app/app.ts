@@ -1,4 +1,5 @@
 import type { Bundle } from "../src/bundle.ts";
+import { RouteTables } from "./routes.ts";
 import { LogView } from "./log-view.ts";
 import { NetworkMap } from "./map.ts";
 import { Timeline } from "./timeline.ts";
@@ -9,7 +10,8 @@ const clock = (t: number) => new Date(t).toISOString().slice(11, 23);
 const log = new LogView($("log"), $("log-space"), $("log-rows"));
 let map: NetworkMap | null = null;
 let bundle: Bundle | null = null;
-const view = { filter: [] as string[], hideBookkeeping: true, find: "" };
+let tables: RouteTables | null = null;
+const view = { router: "", prefix: "", filter: [] as string[], hideBookkeeping: true, find: "" };
 
 function showLog() {
   if (!bundle) return;
@@ -24,6 +26,44 @@ function showLog() {
   );
   log.goTo(timeline.t);
 }
+
+function showRoutes() {
+  if (!bundle || !tables) return;
+  const t = timeline.t;
+  const router = bundle.topology.routers.find((r) => r.name === view.router);
+  const known = tables.prefixes.includes(view.prefix);
+  const best = view.prefix ? tables.bestFor(view.prefix, t) : [];
+  map?.showFollowed(best);
+  $("follow-note").hidden = !view.prefix || best.length > 0;
+  $("follow-note").textContent = `No router has a route to ${view.prefix}${known ? " at this moment" : ""}.`;
+  $("router-as").textContent = router ? `${router.asn === null ? "" : `AS${router.asn} · `}${router.company}` : "";
+  $("routes-for").textContent = view.prefix ? `· ${view.prefix}` : "";
+  $("routes").replaceChildren(
+    ...tables.routesOf(view.router, view.prefix, t).map(({ route, best, routerId }) => {
+      const tr = document.createElement("tr");
+      tr.className = best ? "best" : "";
+      const from = document.createElement("td");
+      from.textContent = route.from ?? "directly attached";
+      if (best) from.append(" ", Object.assign(document.createElement("b"), { textContent: "best" }));
+      const cell = (text: string) => Object.assign(document.createElement("td"), { textContent: text });
+      tr.append(cell(route.prefix), from, cell(routerId ?? ""), cell(clock(route.received)));
+      return tr;
+    }),
+  );
+  const kernel = view.prefix ? tables.kernelOf(view.router, view.prefix, t) : undefined;
+  $("kernel").textContent = kernel ? `Kernel: ${kernel.change} at ${clock(kernel.t)}` : "";
+}
+
+function setRouter(name: string) {
+  view.router = name;
+  $<HTMLSelectElement>("router").value = name;
+  showRoutes();
+}
+$("router").addEventListener("change", () => setRouter($<HTMLSelectElement>("router").value));
+$("prefix").addEventListener("change", () => {
+  view.prefix = $<HTMLInputElement>("prefix").value.trim();
+  showRoutes();
+});
 
 function setFilter(filter: string[]) {
   view.filter = filter;
@@ -64,6 +104,7 @@ const timeline = new Timeline(
   (t) => {
     log.goTo(t);
     map?.show(t);
+    showRoutes();
     $("map-time").textContent = clock(t);
   },
 );
@@ -94,7 +135,15 @@ function showBundle(next: Bundle) {
   );
   map?.cy.destroy();
   map = new NetworkMap($("map"), bundle);
-  map.onRouter(toggleRouter);
+  map.onRouter((name) => {
+    toggleRouter(name);
+    setRouter(name);
+  });
+  tables = new RouteTables(bundle);
+  const names = bundle.topology.routers.map((r) => r.name);
+  $("router").replaceChildren(...names.map((name) => new Option(`router-${name}`, name)));
+  setRouter(names.includes(view.router) ? view.router : (names[0] ?? ""));
+  $("prefixes").replaceChildren(...tables.prefixes.map((p) => new Option(p)));
   timeline.load(bundle.lines);
   setFilter(view.filter.filter((f) => bundle!.topology.routers.some((r) => r.name === f)));
 }

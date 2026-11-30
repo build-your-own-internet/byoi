@@ -337,9 +337,9 @@ route table and the follow-a-prefix arrows.
 
 #### Slice 6 Milestones
 
-- [ ] **M6.1**: routes, best routes and kernel changes match the fixture, and
+- [x] **M6.1**: routes, best routes and kernel changes match the fixture, and
   final routes match `birdc`.
-- [ ] **M6.2**: the route table and follow-prefix arrows show the chosen
+- [x] **M6.2**: the route table and follow-prefix arrows show the chosen
   moment; an unknown prefix says so.
 
 <details>

@@ -40,6 +40,29 @@ export interface SessionEnd {
   keepalive: number | null;
 }
 
+export interface Route {
+  router: string;
+  prefix: string;
+  protocol: string;
+  from: string | null; // the neighbor router; null if not learned over BGP
+  received: Ms;
+  removed: Ms | null;
+}
+
+export interface Best {
+  t: Ms;
+  router: string;
+  prefix: string;
+  route: number | null; // index into Bundle.routes
+}
+
+export interface KernelChange {
+  t: Ms;
+  router: string;
+  prefix: string;
+  change: "added" | "replaced" | "removed";
+}
+
 /** The value of a time-ordered list at a moment: the last entry at or before it. */
 export function latest<T extends { t: Ms }>(entries: T[], t: Ms): T | undefined {
   let low = 0;
@@ -59,5 +82,8 @@ export interface Bundle {
   meta: RunMeta;
   topology: Topology;
   ends: SessionEnd[];
+  routes: Route[];
+  best: Best[];
+  kernel: KernelChange[];
   lines: LogLine[];
 }

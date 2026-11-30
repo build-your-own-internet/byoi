@@ -12,6 +12,8 @@
         <h1>BGP lab replay</h1>
         <p id="summary"></p>
       </div>
+      <label>Follow prefix <input id="prefix" type="text" list="prefixes" placeholder="2.3.0.0/16" size="14" /></label>
+      <datalist id="prefixes"></datalist>
       <button id="pull" type="button" class="primary">Pull latest logs</button>
     </header>
     <p id="notice" role="alert" hidden></p>
@@ -60,7 +62,21 @@
             <li><i class="line down"></i>Not established</li>
             <li>Each half of a line is one router's view</li>
             <li><i class="dot"></i>Shared network</li>
+            <li><i class="line follow"></i>Best route to the followed prefix</li>
+            <li><i class="ring"></i>Directly attached to it</li>
           </ul>
+          <p id="follow-note" role="status" hidden></p>
+        </section>
+        <section id="routes-panel">
+          <div class="heading">
+            <h2><label>Routes on <select id="router" aria-label="Router"></select></label> <span id="routes-for"></span></h2>
+            <span id="router-as"></span>
+          </div>
+          <table>
+            <thead><tr><th>Prefix</th><th>From</th><th>Router ID</th><th>Received</th></tr></thead>
+            <tbody id="routes"></tbody>
+          </table>
+          <p id="kernel"></p>
         </section>
       </aside>
     </main>

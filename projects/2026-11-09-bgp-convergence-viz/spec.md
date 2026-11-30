@@ -402,7 +402,9 @@ BIRD's own, so they match the logs and `birdc`.
 
 BIRD announces each best-route change with a route ID, which is matched to
 the import that created it. BIRD reuses route IDs, so an ID means the latest
-import of that prefix with that ID. The app doesn't rerun BGP's route selection.
+import of that prefix with that ID. Routes added while BIRD boots aren't
+announced, so BIRD's `[best]` and `[sole]` marks on import lines count too.
+The app doesn't rerun BGP's route selection.
 
 ### Timers are the configured ones
 

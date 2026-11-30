@@ -228,3 +228,61 @@ Feature: BGP convergence visualizer
       Given the filter holds z7 and z8
       When the learner removes z7
       Then the Log tab shows only z8's lines
+
+  Rule: Routes and best routes are the ones BIRD logged
+
+    Scenario: Routes from a lost session are removed
+      Given the z7 run
+      When the run is exported
+      Then z8 removes 29 routes learned from z7 at 22:54:41.839
+
+    Scenario: z8 moves through several best routes to one prefix
+      Given the z7 run
+      When the run is exported
+      Then z8's best route to 2.3.0.0/16 changes as follows
+        | time         | learned from |
+        | 22:49:22.241 | z7           |
+        | 22:54:41.839 | z6           |
+        | 22:55:07.577 | z5           |
+        | 22:55:39.176 | z6           |
+        | 22:55:39.180 | i2           |
+
+    Scenario: A new route from the same neighbor replaces the old one
+      Given the z7 run
+      When the run is exported
+      Then at 22:55:08.000 z8 has exactly one route to 2.3.0.0/16 learned from z6
+      And it was received at 22:55:07.577
+
+    Scenario: The kernel's table changes when BIRD says so
+      Given the z7 run
+      When the run is exported
+      Then z8's kernel route to 2.3.0.0/16 is replaced at 22:54:41.840
+
+  Rule: A restart clears state
+
+    Scenario: A restarted router starts with empty state
+      Given a log in which BIRD stops without removing its routes and later starts again
+      When the run is exported
+      Then no route or session state from before the restart remains after it
+
+  Rule: Routes are shown at the chosen moment
+
+    Scenario: A router's routes
+      Given the app is serving the z7 run
+      When the learner opens router z8 for prefix 2.3.0.0/16 at 22:54:42.000
+      Then the routes are
+        | from | best | router ID | received     |
+        | z6   | yes  | 2.1.0.6   | 22:49:22.644 |
+        | z5   |      | 2.5.6.5   | 22:49:22.661 |
+        | i2   |      | 2.8.0.2   | 22:54:41.845 |
+
+    Scenario: Following a prefix
+      Given the app is serving the z7 run
+      When the learner follows 2.3.0.0/16 at 22:54:42.000
+      Then the map shows z8's best route pointing to z6
+      And it marks z7, t5 and t6 as directly attached
+
+    Scenario: Following an unknown prefix
+      Given the app is serving the z7 run
+      When the learner follows 192.0.2.0/24
+      Then the app says no router has a route to it

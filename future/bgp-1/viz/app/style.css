@@ -40,6 +40,21 @@ aside > section { display: flex; flex-direction: column; gap: 8px; padding: 12px
 .legend .line { width: 22px; border-top: 2.5px solid var(--up); }
 .legend .line.down { border-top: 2.5px dashed var(--down); }
 .legend .dot { width: 8px; height: 8px; border: 1.5px solid #6b7280; border-radius: 50%; }
+header { justify-content: flex-start; }
+header > div { margin-right: auto; }
+.legend .line.follow { border-top: 6px solid #c4b5fd; }
+.legend .ring { width: 14px; height: 10px; border: 2px solid var(--follow); border-radius: 3px; }
+#follow-note { color: #9a3412; font-size: 13px; }
+.heading { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 12px; }
+.heading h2 { color: var(--ink); }
+#routes-for { font-family: var(--mono); }
+#routes-panel { min-height: 160px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { padding: 4px; text-align: left; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); }
+td { padding: 4px; font-family: var(--mono); border-bottom: 1px solid #f0f0ec; }
+tr.best td { background: #f3eefe; }
+tr.best b { color: #5b21b6; }
+#kernel { color: var(--muted); font-size: 12px; }
 .row { cursor: pointer; }
 .row:hover { background: #f4f4f2; }
 .row.current { background: #ede7fd; }

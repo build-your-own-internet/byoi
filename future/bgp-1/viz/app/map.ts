@@ -1,6 +1,6 @@
 // The map: routers in company boxes, shared networks, and each session drawn as
 // two halves, one per router, because the two ends can disagree.
-import { stateAt, type Bundle, type Ms } from "../src/bundle.ts";
+import { stateAt, type Bundle, type Ms, type Route } from "../src/bundle.ts";
 import cytoscape, { type Core } from "./vendor/cytoscape.min.js";
 
 // Hand-placed so the map looks the same on every run.
@@ -66,6 +66,14 @@ export class NetworkMap {
       elements.push({ data: { id: `end:${end.router}:${end.protocol}`, source: end.router, target: mid }, classes: "end" });
     }
 
+    const pairs = new Set<string>();
+    for (const route of bundle.routes) {
+      const id = `follow:${route.router}:${route.from}`;
+      if (!route.from || route.from === route.router || pairs.has(id)) continue;
+      pairs.add(id);
+      elements.push({ data: { id, source: route.router, target: route.from }, classes: "follow" });
+    }
+
     this.cy = cytoscape({
       container: box,
       elements,
@@ -81,6 +89,9 @@ export class NetworkMap {
         { selector: ".network", style: { width: 10, height: 10, "background-color": "#fff", "border-color": "#6b7280", "border-width": 1.5, label: "data(label)", "font-size": 12, color: "#4b5563", "text-valign": "bottom", "text-margin-y": 2, "text-background-color": "#fff", "text-background-opacity": 0.8, events: "no" } },
         { selector: ".wire", style: { width: 1, "line-color": "#9ca3af", "line-style": "dotted", events: "no" } },
         { selector: ".mid", style: { width: 1, height: 1, opacity: 0, events: "no" } },
+        { selector: ".follow", style: { display: "none", width: 9, "line-color": "#c4b5fd", "target-arrow-color": "#7c3aed", "target-arrow-shape": "triangle", "curve-style": "straight", "arrow-scale": 0.9, "z-index": 5, opacity: 0.8, events: "no" } },
+        { selector: ".follow.on", style: { display: "element" } },
+        { selector: ".router.attached", style: { "border-color": "#7c3aed", "border-width": 4 } },
         { selector: ".end", style: { width: 2.5, "line-color": DOWN, "line-style": "dashed", "curve-style": "straight" } },
         { selector: ".end.up", style: { "line-color": UP, "line-style": "solid" } },
       ],
@@ -97,6 +108,18 @@ export class NetworkMap {
 
   showFilter(filter: string[]) {
     this.cy.nodes(".router").forEach((n) => void n.toggleClass("chosen", filter.includes(n.id())));
+  }
+
+  /** Points each router at the neighbor its best route came from. */
+  showFollowed(best: Route[]) {
+    this.cy.batch(() => {
+      this.cy.elements(".follow").removeClass("on");
+      this.cy.nodes(".router").removeClass("attached");
+      for (const route of best) {
+        if (route.from) this.cy.getElementById(`follow:${route.router}:${route.from}`).addClass("on");
+        else this.cy.getElementById(route.router).addClass("attached");
+      }
+    });
   }
 
   show(t: Ms) {
