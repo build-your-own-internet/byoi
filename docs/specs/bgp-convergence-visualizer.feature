@@ -68,6 +68,7 @@ Feature: BGP convergence visualizer
       When the learner presses "Pull latest logs"
       Then the replay includes lines written since the previous pull
       And the timeline moves to the newest moment
+      And the chosen router, prefix and filter stay as they were
 
     Scenario: A failed pull keeps the current replay
       Given byoi-visualize is serving a replay
@@ -223,6 +224,7 @@ Feature: BGP convergence visualizer
       Given the app is serving the z7 run
       When the learner clicks z7 and then z8 on the map
       Then the Log tab shows only z7's and z8's lines
+      And the Sessions tab shows only session ends on z7 or z8
 
     Scenario: Removing a router
       Given the filter holds z7 and z8
@@ -286,3 +288,19 @@ Feature: BGP convergence visualizer
       Given the app is serving the z7 run
       When the learner follows 192.0.2.0/24
       Then the app says no router has a route to it
+
+  Rule: The Sessions tab shows timing without predicting
+
+    Scenario: One row per session end
+      Given the filter holds z8
+      When the learner opens the Sessions tab at 22:54:00.000
+      Then the bgp_z7 row shows hold time 240 s, keepalive 80 s and last message in 22:51:39.388
+      And the row has a mark at each KEEPALIVE and UPDATE z8 received from z7
+      And no expiry time or countdown is shown
+
+  Rule: A link reopens a view
+
+    Scenario: Opening a link
+      Given the learner is viewing router z8 and prefix 2.3.0.0/16 at 22:54:41.839
+      When the learner opens the page's link in a new tab
+      Then the new tab shows the same router, prefix and moment

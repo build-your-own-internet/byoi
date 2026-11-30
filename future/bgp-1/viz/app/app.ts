@@ -2,15 +2,18 @@ import type { Bundle } from "../src/bundle.ts";
 import { RouteTables } from "./routes.ts";
 import { LogView } from "./log-view.ts";
 import { NetworkMap } from "./map.ts";
+import { SessionRows } from "./sessions.ts";
 import { Timeline } from "./timeline.ts";
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const clock = (t: number) => new Date(t).toISOString().slice(11, 23);
 
 const log = new LogView($("log"), $("log-space"), $("log-rows"));
+let hasReplay = false;
 let map: NetworkMap | null = null;
 let bundle: Bundle | null = null;
 let tables: RouteTables | null = null;
+let sessions: SessionRows | null = null;
 const view = { router: "", prefix: "", filter: [] as string[], hideBookkeeping: true, find: "" };
 
 function showLog() {
@@ -25,6 +28,41 @@ function showLog() {
     ),
   );
   log.goTo(timeline.t);
+}
+
+function showTab(tab: "log" | "sessions") {
+  $("tab-log").setAttribute("aria-pressed", String(tab === "log"));
+  $("tab-sessions").setAttribute("aria-pressed", String(tab === "sessions"));
+  $("log").hidden = $("log-hint").hidden = tab !== "log";
+  $("sessions").hidden = tab !== "sessions";
+  for (const tool of document.querySelectorAll<HTMLElement>(".log-tool")) tool.hidden = tab !== "log";
+  if (tab === "log") log.goTo(timeline.t);
+}
+$("tab-log").addEventListener("click", () => showTab("log"));
+$("tab-sessions").addEventListener("click", () => showTab("sessions"));
+
+// The page's link always reopens this router, prefix and moment.
+let linkTimer: ReturnType<typeof setTimeout> | undefined;
+function saveLink() {
+  clearTimeout(linkTimer);
+  linkTimer = setTimeout(() => {
+    const query = new URLSearchParams({ t: String(timeline.t), router: view.router });
+    if (view.prefix) query.set("prefix", view.prefix);
+    history.replaceState(null, "", `?${query}`);
+  }, 150);
+}
+
+function openLink() {
+  const query = new URLSearchParams(location.search);
+  const prefix = query.get("prefix") ?? "";
+  if (/^[0-9a-fA-F.:]+\/\d+$/.test(prefix)) {
+    view.prefix = prefix;
+    $<HTMLInputElement>("prefix").value = prefix;
+  }
+  const router = query.get("router") ?? "";
+  if (bundle?.topology.routers.some((r) => r.name === router)) setRouter(router);
+  const t = Number(query.get("t"));
+  if (t) timeline.set(t);
 }
 
 function showRoutes() {
@@ -58,11 +96,13 @@ function setRouter(name: string) {
   view.router = name;
   $<HTMLSelectElement>("router").value = name;
   showRoutes();
+  saveLink();
 }
 $("router").addEventListener("change", () => setRouter($<HTMLSelectElement>("router").value));
 $("prefix").addEventListener("change", () => {
   view.prefix = $<HTMLInputElement>("prefix").value.trim();
   showRoutes();
+  saveLink();
 });
 
 function setFilter(filter: string[]) {
@@ -81,6 +121,8 @@ function setFilter(filter: string[]) {
     ...all.filter((name) => !filter.includes(name)).map((name) => new Option(name)),
   );
   map?.showFilter(filter);
+  sessions?.show(filter);
+  sessions?.goTo(timeline.t);
   showLog();
 }
 
@@ -105,6 +147,8 @@ const timeline = new Timeline(
     log.goTo(t);
     map?.show(t);
     showRoutes();
+    sessions?.goTo(t);
+    saveLink();
     $("map-time").textContent = clock(t);
   },
 );
@@ -119,15 +163,21 @@ function showEmpty(message: string) {
 }
 
 function showBundle(next: Bundle) {
+  if (next.lines.length === 0) {
+    hasReplay = false;
+    showEmpty("The lab is running, but no router has written a BIRD log.");
+    return;
+  }
+  hasReplay = true;
   bundle = next;
   $("empty").hidden = true;
   $("replay").hidden = false;
   $("timeline").hidden = false;
   const first = bundle.lines[0];
   const last = bundle.lines.at(-1);
-  const sessions = new Set(bundle.ends.map((e) => [e.router, e.neighborRouter ?? e.neighbor].sort().join())).size;
+  const pairs = new Set(bundle.ends.map((e) => [e.router, e.neighborRouter ?? e.neighbor].sort().join())).size;
   const span = first && last ? ` · logs ${clock(first.t).slice(0, 8)} – ${clock(last.t).slice(0, 8)}` : "";
-  $("summary").textContent = `future/bgp-1 · ${bundle.meta.routers.length} routers · ${sessions} sessions${span}`;
+  $("summary").textContent = `future/bgp-1 · ${bundle.meta.routers.length} routers · ${pairs} sessions${span}`;
   const { warnings } = bundle.meta;
   $("warnings").hidden = warnings.length === 0;
   $("warnings").replaceChildren(
@@ -140,6 +190,7 @@ function showBundle(next: Bundle) {
     setRouter(name);
   });
   tables = new RouteTables(bundle);
+  sessions = new SessionRows($("session-rows"), bundle, (t) => timeline.set(t));
   const names = bundle.topology.routers.map((r) => r.name);
   $("router").replaceChildren(...names.map((name) => new Option(`router-${name}`, name)));
   setRouter(names.includes(view.router) ? view.router : (names[0] ?? ""));
@@ -147,8 +198,6 @@ function showBundle(next: Bundle) {
   timeline.load(bundle.lines);
   setFilter(view.filter.filter((f) => bundle!.topology.routers.some((r) => r.name === f)));
 }
-
-let hasReplay = false;
 
 async function pull() {
   const button = $<HTMLButtonElement>("pull");
@@ -158,7 +207,6 @@ async function pull() {
     const response = await fetch("/api/pull", { method: "POST" });
     if (response.ok) {
       showBundle(await response.json());
-      hasReplay = true;
     } else problem = (await response.json()).error;
   } catch {
     problem = "byoi-visualize has stopped. Start it again.";
@@ -173,6 +221,6 @@ $("pull").addEventListener("click", pull);
 const response = await fetch("/api/bundle");
 if (response.ok) {
   showBundle(await response.json());
-  hasReplay = true;
+  if (hasReplay) openLink();
 } else showEmpty((await response.json()).error);
 document.body.dataset.ready = "true";

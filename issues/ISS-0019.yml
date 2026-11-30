@@ -18,4 +18,14 @@ description: |
   Being designed with /architect: research, spec, grill, plan.
 severity: medium
 type: feature
-status: in-progress
+status: fixed
+solution: |
+  New app in future/bgp-1/viz (TypeScript run by bun, no build step), started
+  by bin/byoi-visualize. It copies every router's BIRD log and config with
+  docker cp, rebuilds per-end session state, routes, best routes and kernel
+  changes from the logs, and replays them: merged log, map, timeline, route
+  table, follow-a-prefix and session rows. The exercise's starting bird.conf
+  now turns on logging. It never polls birdc and doesn't explain causes.
+  Living spec: docs/specs/bgp-convergence-visualizer.feature. AS paths are
+  deferred to ISS-0025. Not yet run by a person against a full lab rebuilt
+  with logging; that is the UAT.

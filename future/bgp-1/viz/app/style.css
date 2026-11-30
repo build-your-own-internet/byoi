@@ -27,6 +27,21 @@ pre { margin: 0; padding: 10px 12px; background: var(--ground); border-radius: 6
 #scrub { display: block; width: 100%; margin: 0; accent-color: var(--follow); }
 #ticks { display: flex; justify-content: space-between; margin: 0 8px; color: var(--muted); font: 11px var(--mono); }
 select, input[type="search"], input[type="text"] { min-height: 36px; padding: 0 10px; border: 1px solid #c9ccd1; border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.tabs { display: flex; gap: 4px; padding: 4px 10px 0; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+.tabs button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+#sessions { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px; }
+.legend .bar { width: 22px; height: 10px; }
+.legend .mark { width: 2px; height: 12px; background: var(--ink); }
+.bar.up { background: #93b4f5; }
+.bar.down { background: repeating-linear-gradient(135deg, #f59e5b 0 3px, #fff4ec 3px 7px); }
+.session { display: flex; align-items: center; gap: 12px; padding: 5px 0; border-bottom: 1px solid #f0f0ec; }
+.session .name { flex: 0 0 250px; font: 12px/17px var(--mono); }
+.session .name small { display: block; color: var(--muted); font-size: 11px; }
+.lane { position: relative; flex: 1; height: 24px; background: var(--ground); overflow: hidden; }
+.lane > i { position: absolute; top: 4px; bottom: 4px; }
+.lane > i.mark { top: 0; bottom: 0; width: 1px; background: var(--ink); }
+.lane > i.now { top: 0; bottom: 0; width: 2px; background: var(--follow); }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13px; }
 #filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; }
 #chips { display: flex; flex-wrap: wrap; gap: 6px; }

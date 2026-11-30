@@ -387,9 +387,9 @@ Add the Sessions tab and links that reopen a view.
 
 #### Slice 7 Milestones
 
-- [ ] **M7.1**: each session end has a row with its states, received messages
+- [x] **M7.1**: each session end has a row with its states, received messages
   and timers, and no prediction.
-- [ ] **M7.2**: a page link reopens the router, prefix and moment, and those
+- [x] **M7.2**: a page link reopens the router, prefix and moment, and those
   and the filter survive a pull.
 
 <details>
@@ -417,9 +417,9 @@ Add the Sessions tab and links that reopen a view.
 
 ### Documentation
 
-- [ ] `docs/specs/bgp-convergence-visualizer.feature`, grown slice by slice
-- [ ] `future/bgp-1/README.md`: running the app and keeping the logging header
-- [ ] `DEVELOPMENT.md`: installing bun
+- [x] `docs/specs/bgp-convergence-visualizer.feature`, grown slice by slice
+- [x] `future/bgp-1/README.md`: running the app, keeping the logging header,
+  and installing bun
 
 ## File Changes
 
@@ -438,6 +438,9 @@ Add the Sessions tab and links that reopen a view.
 
 - **After slice 7:** run the MRT test, then choose how to add AS paths
   (ISS-0025).
+- **Live lab:** the running lab held hand-written configs, so it was not
+  rebuilt. Collection from killed, restarted and growing-log containers was
+  checked on throwaway containers instead; a full rebuilt lab is UAT.
 - **ADRs:** none. The choices are easy to reverse or explained in the spec.
 - **Intent review:** 2026-11-30, by a separate reviewer against the original
   request and later decisions. No omissions except a guided walkthrough, which

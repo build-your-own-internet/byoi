@@ -206,3 +206,15 @@ test("Recording isn't needed in bgp-1", async () => {
   expect(stderr.toString()).toBe("");
   expect(stdout.toString()).toContain("recording isn't needed here");
 });
+
+test("a lab whose routers have no logs opens to an explanation", async () => {
+  stub = await stubDocker([{ ...c2, log: undefined }]);
+  const out = join(await temp(), "run");
+  await withApp(async () => (await collect(CHAPTER, out), exportRun(out)), async (page) => {
+    expect(await page.locator("#replay").isVisible()).toBe(false);
+    expect(await page.locator("#empty").innerText()).toContain("no router has written a BIRD log");
+    await stub!.set([c2]);
+    await page.click("#pull");
+    await page.waitForSelector("#replay:not([hidden])");
+  });
+}, 30000);

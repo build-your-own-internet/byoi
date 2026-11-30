@@ -39,6 +39,10 @@
     </section>
     <main id="replay" hidden>
       <section id="log-panel">
+        <div class="tabs">
+          <button id="tab-log" type="button" aria-pressed="true">Log</button>
+          <button id="tab-sessions" type="button" aria-pressed="false">Sessions</button>
+        </div>
         <div class="tools">
           <div id="filter" role="group" aria-label="Routers shown">
             <span>Routers</span>
@@ -51,7 +55,15 @@
         <div id="log" role="log" aria-label="Merged BIRD logs" tabindex="0">
           <div id="log-space"><div id="log-rows"></div></div>
         </div>
-        <p class="hint">Click a line to move the replay to that moment. Click a router on the map to add it to the filter.</p>
+        <div id="sessions" hidden>
+          <ul class="legend">
+            <li><i class="bar up"></i>Established</li>
+            <li><i class="bar down"></i>Not established</li>
+            <li><i class="mark"></i>KEEPALIVE or UPDATE received</li>
+          </ul>
+          <div id="session-rows"></div>
+        </div>
+        <p id="log-hint" class="hint">Click a line to move the replay to that moment. Click a router on the map to add it to the filter.</p>
       </section>
       <aside>
         <section id="map-panel">

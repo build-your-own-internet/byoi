@@ -10,6 +10,8 @@ const PLACES: Record<string, [number, number]> = {
   a4: [120, 380], a2: [70, 520], a3: [180, 520], t5: [430, 400], t6: [570, 400], t7: [430, 530],
   t8: [580, 530], s2: [760, 530], s3: [890, 530],
 };
+// Moved off the middle of its routers to clear a company label.
+const NETWORK_PLACES: Record<string, { x: number; y: number }> = { "2.3.0.0/16": { x: 530, y: 305 } };
 const COLOURS: Record<string, string> = {
   Comcast: "#6a1b9a", Zayo: "#7a4f00", Telia: "#00695c", AWS: "#8a4500", Netnod: "#5d4037",
   ISC: "#0d47a1", Verisign: "#b71c1c", Google: "#1b5e20", SuperCorp: "#37474f", Other: "#374151",
@@ -49,7 +51,7 @@ export class NetworkMap {
       });
     }
     for (const n of topology.networks.filter((n) => n.routers.length >= 3)) {
-      elements.push({ data: { id: `net:${n.prefix}`, label: n.prefix }, position: middle(n.routers), classes: "network" });
+      elements.push({ data: { id: `net:${n.prefix}`, label: n.prefix }, position: NETWORK_PLACES[n.prefix] ?? middle(n.routers), classes: "network" });
       for (const r of n.routers) {
         elements.push({ data: { id: `wire:${n.prefix}:${r}`, source: r, target: `net:${n.prefix}` }, classes: "wire" });
       }
@@ -92,7 +94,7 @@ export class NetworkMap {
         { selector: ".follow", style: { display: "none", width: 9, "line-color": "#c4b5fd", "target-arrow-color": "#7c3aed", "target-arrow-shape": "triangle", "curve-style": "straight", "arrow-scale": 0.9, "z-index": 5, opacity: 0.8, events: "no" } },
         { selector: ".follow.on", style: { display: "element" } },
         { selector: ".router.attached", style: { "border-color": "#7c3aed", "border-width": 4 } },
-        { selector: ".end", style: { width: 2.5, "line-color": DOWN, "line-style": "dashed", "curve-style": "straight" } },
+        { selector: ".end", style: { width: 2.5, "line-color": DOWN, "line-style": "dashed", "curve-style": "straight", "z-index": 8 } },
         { selector: ".end.up", style: { "line-color": UP, "line-style": "solid" } },
       ],
     });
