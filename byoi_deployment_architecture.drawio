@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="30.2.6">
+  <diagram name="BYOI-Deployment">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title1" value="Production Topology &amp; Traffic Flow" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zoneDMZ" value="DMZ 10.0.10.0/24" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#82b366;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontColor=#5a7d3a;fontStyle=2;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="600" y="160" width="250" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="zoneApp" value="App zone 10.0.20.0/24" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#9673a6;verticalAlign=top;align=left;spacingLeft=8;spacingTop=4;fontColor=#7a5c92;fontStyle=2;pointerEvents=0;" vertex="1" parent="1">
+          <mxGeometry x="890" y="160" width="250" height="290" as="geometry" />
+        </mxCell>
+
+        <mxCell id="browser" value="User Browser&#xa;&#xa;Astro static site +&#xa;Preact islands&#xa;(AuthButton, AuthCallback)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="50" y="180" width="200" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dns" value="Public DNS&#xa;(namecheap · dns_registrar)&#xa;A: www.buildyourowninternet.dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="330" y="50" width="220" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="acme" value="ACME CA&#xa;(Let's Encrypt · prod)&#xa;Pebble (e2e)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="910" y="50" width="210" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="firewall" value="Firewall + NAT&#xa;(iptables · firewall cap)&#xa;DNAT 443/tcp → DMZ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="330" y="185" width="200" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="caddy" value="Caddy web server&#xa;10.0.10.10&#xa;· TLS termination&#xa;· serves static site&#xa;· reverse-proxy auth.*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="620" y="205" width="210" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="site" value="BYOI static site&#xa;(Astro dist/ + Preact + /config.js)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="620" y="350" width="210" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="authentik" value="Authentik&#xa;OIDC Provider (auth server)&#xa;10.0.20.30 · :9000&#xa;auth.buildyourowninternet.dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="910" y="205" width="210" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="celilo" value="Celilo on_install hook&#xa;(idp capability)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="910" y="355" width="210" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_dnsresolve" value="① resolve DNS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.85;exitY=0;exitDx=0;exitDy=0;entryX=0.15;entryY=1;entryDx=0;entryDy=0;fontSize=11;" edge="1" parent="1" source="browser" target="dns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_https" value="② HTTPS :443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;" edge="1" parent="1" source="browser" target="firewall">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dnat" value="③ DNAT → 10.0.10.10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;" edge="1" parent="1" source="firewall" target="caddy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_dnsa" value="A record → firewall public IP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=10;fontColor=#666666;" edge="1" parent="1" source="dns" target="firewall">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_serves" value="serves static" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=10;" edge="1" parent="1" source="caddy" target="site">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_proxy" value="reverse-proxy&#xa;auth.* → :9000" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontSize=11;fontStyle=1;" edge="1" parent="1" source="caddy" target="authentik">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_acme" value="TLS cert (ACME)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;fontSize=10;fontColor=#666666;" edge="1" parent="1" source="caddy" target="acme">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_provision" value="deploy-time: create OIDC client,&#xa;groups (byoi-admins, byoi-users),&#xa;admin user + password (Authentik API)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#9673a6;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;fontSize=10;fontColor=#7a5c92;" edge="1" parent="1" source="celilo" target="authentik">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="── solid = runtime traffic&#xa;┈┈ dashed = deploy-time provisioning / DNS / TLS" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#555555;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="360" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="divider" value="" style="line;strokeWidth=2;html=1;strokeColor=#cccccc;" vertex="1" parent="1">
+          <mxGeometry x="40" y="470" width="1270" height="10" as="geometry" />
+        </mxCell>
+
+        <mxCell id="title2" value="OIDC Login Conversation — Authorization Code + PKCE (public client, no secret)" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="500" width="1000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle2" value="Front-channel host auth.buildyourowninternet.dev is fronted by Caddy (reverse_proxy → Authentik :9000, see topology above). Tokens live in the browser; a static site cannot enforce authz — group membership only gates UI." style="text;html=1;fontSize=11;fontStyle=2;align=left;verticalAlign=middle;fontColor=#777777;" vertex="1" parent="1">
+          <mxGeometry x="40" y="530" width="1250" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll_browser_head" value="User Browser (Preact)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="575" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_authentik_head" value="Authentik (OIDC Provider)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="575" width="220" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_browser_line" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#6c8ebf;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="625" as="sourcePoint" />
+            <mxPoint x="490" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ll_authentik_line" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#9673a6;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="625" as="sourcePoint" />
+            <mxPoint x="1120" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="note1" value="1. Click &quot;Log in&quot; → generate PKCE code_verifier + S256 challenge, random state → sessionStorage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="645" width="330" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="note1_c" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="note1" target="ll_browser_line">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="675" as="sourcePoint" />
+            <mxPoint x="490" y="675" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg2" value="2. GET /application/o/authorize?  response_type=code, client_id, code_challenge=S256, redirect_uri=/auth/callback, scope=openid profile email groups" style="html=1;endArrow=block;rounded=0;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="745" as="sourcePoint" />
+            <mxPoint x="1120" y="745" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg3" value="3. Login page  (identification → password stage)" style="html=1;endArrow=block;rounded=0;fontSize=11;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="800" as="sourcePoint" />
+            <mxPoint x="490" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg4" value="4. Submit credentials  (byoi_admin, or a byoi-users member)" style="html=1;endArrow=block;rounded=0;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="855" as="sourcePoint" />
+            <mxPoint x="1120" y="855" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg5" value="5. 302 Redirect → https://www.buildyourowninternet.dev/auth/callback?code=…&amp;state=…" style="html=1;endArrow=block;rounded=0;fontSize=11;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="910" as="sourcePoint" />
+            <mxPoint x="490" y="910" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="note6" value="6. AuthCallback island: verify state == saved value (CSRF check)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="935" width="330" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="note6_c" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="note6" target="ll_browser_line">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="960" as="sourcePoint" />
+            <mxPoint x="490" y="960" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg7" value="7. POST /application/o/token  grant=authorization_code, code, code_verifier  (PKCE — no client secret)" style="html=1;endArrow=block;rounded=0;fontSize=11;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490" y="1010" as="sourcePoint" />
+            <mxPoint x="1120" y="1010" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg8" value="8. 200  { id_token, access_token, refresh_token }" style="html=1;endArrow=block;rounded=0;fontSize=11;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="1060" as="sourcePoint" />
+            <mxPoint x="490" y="1060" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="note9" value="9. Store tokens in localStorage; decode id_token → username + groups; gate UI (byoi-admins vs byoi-users). Header shows username + Log out." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1085" width="330" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="note9_c" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#d6b656;" edge="1" parent="1" source="note9" target="ll_browser_line">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="1115" as="sourcePoint" />
+            <mxPoint x="490" y="1115" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="devnote" value="Dev mode (bun run dev): PUBLIC_AUTH_MODE=dev → skip this entire flow, synthesize an auto-logged-in mock user. Never emitted in the production build." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=8;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="650" y="640" width="580" height="60" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
