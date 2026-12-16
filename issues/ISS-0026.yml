@@ -1,0 +1,29 @@
+title: Use restartify in the DNS chapters instead of revive-dns.sh
+description: |
+  common-resources/restartify is a shared script that checks a daemon's config
+  and then reloads it, restarts it (--hard), or starts it if it isn't running.
+  byoi-rebuild copies it into every chapter as .restartify, but only
+  future/bgp-1 installs it (Dockerfile_router.jinja2 copies it to
+  /usr/local/bin/restartify).
+
+  The DNS chapters still use their own revive-dns.sh, which finds knotd with
+  ps, kills it with kill -9 and starts it again without checking the config,
+  so a typo in knot.conf leaves the server stopped:
+    - chapters/2.4-recursive-dns/{init,final}/dns-servers/revive-dns.sh
+    - future/bgp-2/{init,final}/dns-servers/revive-dns.sh
+  chapters/2.3-simple-dns starts knotd from dns-start-up.sh.jinja2 and has no
+  restart script.
+
+  restartify already knows knot (`restartify knot`: knotc conf-check, then
+  knotc reload, or knotd --config /config/knot.conf --daemonize); this was
+  tested against chapter 2.4's authoritative-s config in a throwaway
+  container.
+
+  To do: install restartify in those chapters' DNS server images, replace
+  revive-dns.sh and its mentions in the chapter READMEs (the README text is
+  the author's to change), and check each chapter's lab still builds.
+  Deferred on 2026-12-16 at the author's request; the 2.3 and 2.4 chapters
+  are published.
+severity: low
+type: feature
+status: open

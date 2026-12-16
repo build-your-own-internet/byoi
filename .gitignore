@@ -74,6 +74,7 @@ future/ansible-setup/setup-ansible.sh
 
 # common resources
 .vimrc
+.restartify
 
 # Python virtual environments
 bin/.venv

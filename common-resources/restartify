@@ -1,0 +1,107 @@
+#!/bin/bash
+# Load a daemon's changed config, or start it again.
+#
+#   restartify bird          check bird.conf, then reload it (sessions whose
+#                            config didn't change stay up)
+#   restartify bird --hard   check bird.conf, then stop BIRD and start it again
+#   restartify knot          the same for the Knot DNS server
+#   restartify <name>        any other daemon: stop it and start it again with
+#                            the same command line it was started with
+#
+# The config is checked before anything is stopped, so a typo leaves the
+# running daemon as it was. If the daemon isn't running, it is started.
+
+set -u
+
+usage() {
+  echo "usage: restartify <daemon> [--hard]   (bird, knot, or any running daemon)" >&2
+  exit 2
+}
+
+[ $# -ge 1 ] || usage
+NAME=$1
+HARD=no
+[ "${2:-}" = "--hard" ] && HARD=yes
+[ $# -le 2 ] || usage
+
+# What each daemon we know needs: its process name, how to check its config,
+# how to reload it in place, and how to start it.
+case $NAME in
+  bird)
+    PROCESS=bird
+    CHECK="/usr/sbin/bird -p -c /etc/bird/bird.conf"
+    RELOAD="/usr/sbin/birdc configure"
+    START="mkdir -p /run/bird && /usr/sbin/bird -c /etc/bird/bird.conf"
+    ;;
+  knot | knotd)
+    PROCESS=knotd
+    CHECK="/usr/sbin/knotc -c /config/knot.conf conf-check"
+    RELOAD="/usr/sbin/knotc -c /config/knot.conf reload"
+    START="/usr/sbin/knotd --config /config/knot.conf --daemonize"
+    ;;
+  *)
+    PROCESS=$NAME
+    CHECK=""
+    RELOAD=""
+    START=""
+    ;;
+esac
+
+# Live processes only: one that has exited but not been reaped (state Z) is gone.
+pids() {
+  ps -e -o pid=,stat=,comm= | awk -v name="$PROCESS" '$3 == name && $2 !~ /^Z/ { print $1; found = 1 } END { exit !found }'
+}
+
+# Stops politely, and forcefully only if it hasn't stopped after 5 seconds.
+stop() {
+  local running
+  running=$(pids) || return 0
+  echo "Stopping $PROCESS (pid $(echo $running))..."
+  kill $running
+  for _ in $(seq 50); do
+    pids >/dev/null || return 0
+    sleep 0.1
+  done
+  echo "$PROCESS didn't stop; killing it."
+  kill -9 $(pids) 2>/dev/null
+  sleep 0.2
+}
+
+if [ -n "$CHECK" ]; then
+  echo "Checking the $NAME config..."
+  if ! eval "$CHECK"; then
+    echo "The $NAME config has an error (above). Fix it and run restartify again; nothing was changed." >&2
+    exit 1
+  fi
+fi
+
+# A daemon we don't know: rerun the command line it was started with.
+if [ -z "$START" ]; then
+  first=$(pids | head -n 1)
+  if [ -z "$first" ]; then
+    echo "No $NAME process is running, and restartify doesn't know how to start $NAME." >&2
+    exit 1
+  fi
+  mapfile -d '' COMMAND < /proc/"$first"/cmdline
+  WORKDIR=$(readlink /proc/"$first"/cwd)
+  stop
+  echo "Starting: ${COMMAND[*]}"
+  (cd "$WORKDIR" && setsid "${COMMAND[@]}" </dev/null >/dev/null 2>&1 &)
+  sleep 0.5
+  pids >/dev/null && echo "$NAME is running." || { echo "$NAME didn't stay running." >&2; exit 1; }
+  exit 0
+fi
+
+if pids >/dev/null && [ "$HARD" = no ]; then
+  eval "$RELOAD"
+  exit
+fi
+
+if [ "$HARD" = yes ]; then
+  stop
+else
+  echo "$NAME isn't running; starting it."
+fi
+eval "$START" || exit 1
+sleep 0.5
+pids >/dev/null && echo "$NAME is running." || { echo "$NAME didn't stay running." >&2; exit 1; }
