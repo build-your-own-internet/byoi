@@ -1,0 +1,11 @@
+title: "bgp-1 init layout does not match its Dockerfile templates"
+description: |
+  Dockerfile_router.jinja2 copies ./{{ config_dir }}/routers, but init/ keeps
+  router-start-up.sh and host-start-up.sh at its top level, with no routers/ or hosts/
+  directory. Plain `byoi-rebuild` (init mode) therefore cannot build the bgp-1 images.
+  Likely fix: move them to init/routers/ and init/hosts/.
+severity: medium
+type: bug
+status: fixed
+solution: |
+  Fixed upstream: the router files moved to init/routers/ and Dockerfile_host copies init/host-start-up.sh.

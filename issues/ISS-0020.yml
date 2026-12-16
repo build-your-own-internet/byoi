@@ -1,0 +1,12 @@
+title: DEVELOPMENT.md setup never puts bin/ on PATH, so byoi-rebuild is "not found"
+description: |
+  Chapters tell readers to run `byoi-rebuild` in the chapter directory. DEVELOPMENT.md
+  says that after creating and activating a venv "all byoi-x commands will work", but
+  nothing adds `bin/` to PATH, so the shell reports `byoi-rebuild not found`.
+  The venv steps are also redundant: bin/byoi-rebuild creates its own bin/.venv on first run.
+severity: medium
+type: bug
+status: fixed
+solution: |
+  DEVELOPMENT.md now tells readers to add the repo's bin/ to PATH and notes that
+  byoi-rebuild sets up its own venv in bin/.venv on first run.

@@ -24,8 +24,11 @@ if [[ "$(uname)" == "Darwin" ]]; then
         exit 1
     fi
 elif [[ "$(uname)" == "Linux" ]]; then
-    # TODO: check for various packages/binaries.
     echo "Running on Linux"
+    if ! docker compose version >/dev/null 2>&1 && ! which docker-compose >/dev/null 2>&1; then
+        echo "Docker Compose is not installed. On Ubuntu/Debian: sudo apt install docker-compose-v2"
+        exit 1
+    fi
 else
     echo "Unknown operating system"
     exit 1

@@ -1,0 +1,15 @@
+title: byoi-rebuild fails on Linux with "unknown flag --detach" when Docker Compose is missing
+description: |
+  On Ubuntu with the docker.io package but no Compose plugin, `byoi-rebuild` runs
+  `docker compose up --detach ...`; docker treats `compose` as unknown and reports
+  `unknown flag: --detach`, which hides the real cause. byoi-cleanup also prints
+  "requires at least 1 argument" errors when there is nothing to remove, because
+  xargs runs docker with no arguments.
+severity: medium
+type: bug
+status: fixed
+solution: |
+  bin/meets-colima-requirements now checks on Linux for `docker compose` or
+  `docker-compose` and exits with an install hint (apt install docker-compose-v2).
+  bin/byoi-cleanup uses `xargs --no-run-if-empty` so empty lists stay quiet.
+  The machine itself still needs the docker-compose-v2 package installed.

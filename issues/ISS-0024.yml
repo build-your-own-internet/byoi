@@ -1,0 +1,12 @@
+title: "bgp-1 final hosts script leaves some hosts without a default route"
+description: |
+  future/bgp-1/final/hosts/host-start-up.sh deletes the default route on every host but
+  only adds one back for the hosts in its case statement. init/host-start-up.sh covers
+  the rest (for example server-c1, server-s2, server-s3, server-g4, server-i1,
+  server-n1, server-n2, server-v1, server-a4). Containers still start.
+  Not changed under ISS-0022, which only covers the image build.
+severity: medium
+type: bug
+status: fixed
+solution: |
+  Fixed upstream: final/hosts is gone and every mode uses init/host-start-up.sh, which has routes for all hosts.

@@ -1,0 +1,12 @@
+title: "bgp-1 `byoi-rebuild --final` cannot build the host image"
+description: |
+  future/bgp-1/Dockerfile_host.jinja2 is deleted in the working tree, so byoi-rebuild
+  never re-renders Dockerfile_host. The stale Dockerfile_host left behind (gitignored)
+  copies ./init/hosts, which does not exist. HEAD's copy of the template does not work
+  for --final either: it copies ./{{ config_dir }}/host-start-up.sh, but the final
+  script is final/hosts/host-start-up.sh.
+severity: high
+type: bug
+status: fixed
+solution: |
+  Fixed upstream: future/bgp-1/Dockerfile_host is a plain tracked file that copies init/host-start-up.sh.

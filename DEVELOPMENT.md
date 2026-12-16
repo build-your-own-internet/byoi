@@ -23,5 +23,11 @@ source .venv/bin/activate
 pip3 install -r bin/requirements.txt
 ```
 
-(then all byoi-x commands will work IN THIS SHELL. in new shells, you'll need to `source .venv/bin/activate` for each)
+4. put the repo's `bin/` on your PATH so the `byoi-*` commands can be found (add this to your shell rc to keep it):
+
+```bash
+export PATH="$PWD/bin:$PATH"
+```
+
+(`byoi-rebuild` also creates its own venv in `bin/.venv` on first run, so steps 1-3 are optional for it.)
 
