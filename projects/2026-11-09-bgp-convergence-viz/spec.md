@@ -464,10 +464,89 @@ what the chapter ships. Learners install bun on the host.
 - bgp-2, iBGP, OSPF, an AS with several routers, and IPv6.
 - Hosting replays on the course website.
 
+## Behavioural Delta
+
+Baseline: `docs/specs/bgp-convergence-visualizer.feature` at
+[`95f2eab`](https://github.com/build-your-own-internet/byoi/blob/95f2eab5583ebdd3e6be9e13e064f5853700a077/docs/specs/bgp-convergence-visualizer.feature).
+
+UAT feedback (2026-12-02): clicking a log line moved the timeline but left
+the routes panel on whichever router was chosen before, and the panel showed
+one router even when the filter held several. The learner also asked to click
+a route in the routes panel and see where it goes on the map, to maximize
+each panel (with the usual icons), to see the networks the map doesn't draw by
+hovering, and for the page to follow the system's light or dark mode. The speed menu also changes
+from 1×, 10× and 60× to 0.1×, 0.5×, 1× and 10× (no scenario covers it).
+
+### MODIFIED
+
+Baseline:
+
+```gherkin
+    Scenario: Choosing a line
+      Given the app is serving the z7 run
+      When the learner clicks z8's "Error: Hold timer expired" line at 22:54:41.838
+      Then the timeline moves to 22:54:41.838
+```
+
+Updated:
+
+```gherkin
+    Scenario: Choosing a line
+      Given the app is serving the z7 run
+      When the learner clicks z8's "Error: Hold timer expired" line at 22:54:41.838
+      Then the timeline moves to 22:54:41.838
+      And the routes panel shows z8's routes
+```
+
+### ADDED
+
+```gherkin
+    Scenario: Routes of every chosen router
+      Given the filter holds a4 and c3
+      When the learner looks at the routes panel
+      Then it shows a4's routes and then c3's routes, each under its router's name
+```
+
+```gherkin
+    Scenario: Showing a route on the map
+      Given the app is serving the z7 run at 22:54:42.000
+      When the learner clicks z8's route to 2.3.0.0/16 learned from z5
+      Then the map draws that route from z8 to z5
+      And then z5's best route to 2.3.0.0/16, from z5 to z7
+      And it marks z7, which is directly attached to 2.3.0.0/16, as the route's end
+      When the learner clicks the same route again
+      Then the map draws no route
+```
+
+```gherkin
+    Scenario: Naming the networks the map doesn't draw
+      Given the app is serving the z7 run
+      When the learner hovers over z7
+      Then the map lists z7's networks, including 2.7.8.0/24 with z8
+      When the learner hovers over z8's end of its session with z7
+      Then the map names their shared network, 2.7.8.0/24
+
+    Scenario: Maximizing a panel
+      Given the app is serving the z7 run
+      When the learner maximizes the map
+      Then the map fills the page and the log and routes panels are hidden
+      When the learner presses Escape
+      Then the log, map and routes panels are all shown again
+```
+
+```gherkin
+    Scenario: Following the system's light or dark mode
+      Given the learner's system is set to dark mode
+      When the learner opens the app
+      Then the page and the map use dark colours
+      When the system switches to light mode
+      Then the page and the map switch to light colours without a reload
+```
+
 ## Living Specifications
 
 - `docs/specs/bgp-convergence-visualizer.feature` (new; no baseline): all
-  three features above.
+  three features above. Changed by the Behavioural Delta above.
 
 ## Research
 

@@ -71,12 +71,63 @@ test("The map shows each end's state", async () => {
   });
 }, 30000);
 
+test("Naming the networks the map doesn't draw", async () => {
+  await withApp(z7Bundle, async (page) => {
+    const box = (await page.locator("#map").boundingBox())!;
+    const hover = async (id: string) => {
+      const p = await page.evaluate((id) => {
+        const e = replay.cy.getElementById(id);
+        return e.isNode() ? e.renderedPosition() : e.renderedMidpoint();
+      }, id);
+      await page.mouse.move(box.x + p.x, box.y + p.y);
+    };
+    await hover("z7");
+    expect(await page.locator("#map-tip").innerText()).toContain("2.7.8.0/24 with z8");
+    await hover("end:z8:bgp_z7");
+    expect(await page.locator("#map-tip").innerText()).toContain("shared network 2.7.8.0/24");
+  });
+}, 30000);
+
+test("Following the system's light or dark mode", async () => {
+  await withApp(z7Bundle, async (page) => {
+    const colours = () => page.evaluate(() => ({
+      page: getComputedStyle(document.body).backgroundColor,
+      router: replay.cy.getElementById("z7").style("background-color"),
+    }));
+    const mapIs = (colour: string) =>
+      page.waitForFunction((c) => replay.cy.getElementById("z7").style("background-color") === c, colour, { timeout: 2000 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await mapIs("rgb(26,29,35)");
+    const dark = await colours();
+    await page.emulateMedia({ colorScheme: "light" });
+    await mapIs("rgb(255,255,255)");
+    const light = await colours();
+    expect(light).toEqual({ page: "rgb(244, 244, 242)", router: "rgb(255,255,255)" });
+    expect(dark).toEqual({ page: "rgb(17, 19, 23)", router: "rgb(26,29,35)" });
+  });
+}, 30000);
+
+test("Maximizing a panel", async () => {
+  await withApp(z7Bundle, async (page) => {
+    await page.click(".max[data-panel=map]");
+    expect(await page.getAttribute(".max[data-panel=map]", "aria-label")).toBe("Restore all panels");
+    expect(await page.locator("#map-panel").isVisible()).toBe(true);
+    expect(await page.locator("#log-panel").isVisible()).toBe(false);
+    expect(await page.locator("#routes-panel").isVisible()).toBe(false);
+    await page.keyboard.press("Escape");
+    for (const id of ["#log-panel", "#map-panel", "#routes-panel"]) expect(await page.locator(id).isVisible()).toBe(true);
+  });
+}, 30000);
+
 test("Choosing a line", async () => {
   await withApp(z7Bundle, async (page) => {
     await goTo(page, "22:54:41.838");
+    await page.selectOption("#router", "a2");
     await page.locator(".row", { hasText: "Hold timer expired" }).first().click();
     expect(await page.locator("#clock").innerText()).toBe("22:54:41.838");
     expect(await page.locator(".row.current").innerText()).toContain("Hold timer expired");
+    expect(await page.inputValue("#router")).toBe("z8");
+    expect(await page.locator("#router-as").innerText()).toContain("AS208");
   });
 }, 30000);
 

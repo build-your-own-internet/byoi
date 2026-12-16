@@ -173,6 +173,27 @@ Feature: BGP convergence visualizer
       And the timeline is at the newest moment
       And the browser console shows no errors
 
+    Scenario: Naming the networks the map doesn't draw
+      Given the app is serving the z7 run
+      When the learner hovers over z7
+      Then the map lists z7's networks, including 2.7.8.0/24 with z8
+      When the learner hovers over z8's end of its session with z7
+      Then the map names their shared network, 2.7.8.0/24
+
+    Scenario: Following the system's light or dark mode
+      Given the learner's system is set to dark mode
+      When the learner opens the app
+      Then the page and the map use dark colours
+      When the system switches to light mode
+      Then the page and the map switch to light colours without a reload
+
+    Scenario: Maximizing a panel
+      Given the app is serving the z7 run
+      When the learner maximizes the map
+      Then the map fills the page and the log and routes panels are hidden
+      When the learner presses Escape
+      Then the log, map and routes panels are all shown again
+
     Scenario: The map shows each end's state
       Given the app is serving the z7 run
       When the learner moves the timeline to 22:55:00.000
@@ -183,6 +204,7 @@ Feature: BGP convergence visualizer
       Given the app is serving the z7 run
       When the learner clicks z8's "Error: Hold timer expired" line at 22:54:41.838
       Then the timeline moves to 22:54:41.838
+      And the routes panel shows z8's routes
 
     Scenario: Moving the timeline
       Given the app is serving the z7 run
@@ -277,6 +299,20 @@ Feature: BGP convergence visualizer
         | z6   | yes  | 2.1.0.6   | 22:49:22.644 |
         | z5   |      | 2.5.6.5   | 22:49:22.661 |
         | i2   |      | 2.8.0.2   | 22:54:41.845 |
+
+    Scenario: Routes of every chosen router
+      Given the filter holds a4 and c3
+      When the learner looks at the routes panel
+      Then it shows a4's routes and then c3's routes, each under its router's name
+
+    Scenario: Showing a route on the map
+      Given the app is serving the z7 run at 22:54:42.000
+      When the learner clicks z8's route to 2.3.0.0/16 learned from z5
+      Then the map draws that route from z8 to z5
+      And then z5's best route to 2.3.0.0/16, from z5 to z7
+      And it marks z7, which is directly attached to 2.3.0.0/16, as the route's end
+      When the learner clicks the same route again
+      Then the map draws no route
 
     Scenario: Following a prefix
       Given the app is serving the z7 run

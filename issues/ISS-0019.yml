@@ -29,3 +29,14 @@ solution: |
   Living spec: docs/specs/bgp-convergence-visualizer.feature. AS paths are
   deferred to ISS-0025. Not yet run by a person against a full lab rebuilt
   with logging; that is the UAT.
+  UAT feedback (2026-12-02): clicking a log line now also shows that line's
+  router in the routes panel; with routers in the filter, the panel shows each
+  one's routes under its name; speeds are 0.1×, 0.5×, 1× and 10× (60× removed).
+  Clicking a route in the routes panel draws it on the map, then each next
+  router's best route to the same prefix, until a directly attached router.
+  Each panel (log, map, routes) has a Maximize button; Escape restores. On the
+  map, hovering a router lists its networks and hovering a session line names
+  the network the two routers share, since the map draws only networks shared
+  by three or more routers.
+  Maximize/restore are icon buttons. The page and the map follow the system's
+  light or dark mode, switching live without a reload.

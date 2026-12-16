@@ -33,7 +33,7 @@
         <div id="ticks" aria-hidden="true"></div>
       </div>
       <label>Speed
-        <select id="speed"><option value="1">1×</option><option value="10" selected>10×</option><option value="60">60×</option></select>
+        <select id="speed"><option value="0.1">0.1×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="10" selected>10×</option></select>
       </label>
       <label><input id="skip" type="checkbox" checked /> Skip quiet stretches</label>
     </section>
@@ -42,6 +42,7 @@
         <div class="tabs">
           <button id="tab-log" type="button" aria-pressed="true">Log</button>
           <button id="tab-sessions" type="button" aria-pressed="false">Sessions</button>
+          <button type="button" class="max" data-panel="log" aria-pressed="false"></button>
         </div>
         <div class="tools">
           <div id="filter" role="group" aria-label="Routers shown">
@@ -67,28 +68,37 @@
       </section>
       <aside>
         <section id="map-panel">
-          <h2>Sessions at <span id="map-time"></span></h2>
-          <div id="map" role="img" aria-label="Map of routers and BGP sessions"></div>
+          <div class="heading">
+            <h2>Sessions at <span id="map-time"></span></h2>
+            <button type="button" class="max" data-panel="map" aria-pressed="false"></button>
+          </div>
+          <div id="map-box">
+            <div id="map" role="img" aria-label="Map of routers and BGP sessions"></div>
+            <div id="map-tip" role="tooltip" hidden></div>
+          </div>
           <ul class="legend">
             <li><i class="line up"></i>Established</li>
             <li><i class="line down"></i>Not established</li>
             <li>Each half of a line is one router's view</li>
-            <li><i class="dot"></i>Shared network</li>
+            <li><i class="dot"></i>Shared by three or more routers; hover a router or line for the rest</li>
             <li><i class="line follow"></i>Best route to the followed prefix</li>
             <li><i class="ring"></i>Directly attached to it</li>
+            <li><i class="line picked"></i>Route you clicked, then each next router's best route</li>
           </ul>
           <p id="follow-note" role="status" hidden></p>
         </section>
         <section id="routes-panel">
           <div class="heading">
-            <h2><label>Routes on <select id="router" aria-label="Router"></select></label> <span id="routes-for"></span></h2>
+            <h2><label id="router-label">Routes on <select id="router" aria-label="Router"></select></label><span id="routes-chosen" hidden>Routes on chosen routers</span> <span id="routes-for"></span></h2>
             <span id="router-as"></span>
+            <button type="button" class="max" data-panel="routes" aria-pressed="false"></button>
           </div>
           <table>
             <thead><tr><th>Prefix</th><th>From</th><th>Router ID</th><th>Received</th></tr></thead>
             <tbody id="routes"></tbody>
           </table>
           <p id="kernel"></p>
+          <p class="hint">Click a route to see it on the map.</p>
         </section>
       </aside>
     </main>

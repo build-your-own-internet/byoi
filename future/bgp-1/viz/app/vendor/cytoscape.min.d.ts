@@ -24,7 +24,8 @@ export interface Core {
   fit(elements?: unknown, padding?: number): void;
   resize(): void;
   destroy(): void;
-  on(events: string, selector: string, fn: (e: { target: Element }) => void): void;
+  style(): { fromJson(json: unknown[]): { update(): void } };
+  on(events: string, selector: string, fn: (e: { target: Element; renderedPosition: { x: number; y: number } }) => void): void;
 }
 declare function cytoscape(options: Record<string, unknown>): Core;
 export default cytoscape;

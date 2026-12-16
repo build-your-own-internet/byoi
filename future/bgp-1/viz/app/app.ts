@@ -1,4 +1,4 @@
-import type { Bundle } from "../src/bundle.ts";
+import type { Bundle, Route } from "../src/bundle.ts";
 import { RouteTables } from "./routes.ts";
 import { LogView } from "./log-view.ts";
 import { NetworkMap } from "./map.ts";
@@ -14,7 +14,7 @@ let map: NetworkMap | null = null;
 let bundle: Bundle | null = null;
 let tables: RouteTables | null = null;
 let sessions: SessionRows | null = null;
-const view = { router: "", prefix: "", filter: [] as string[], hideBookkeeping: true, find: "" };
+const view = { router: "", prefix: "", filter: [] as string[], hideBookkeeping: true, find: "", picked: null as Route | null };
 
 function showLog() {
   if (!bundle) return;
@@ -39,6 +39,37 @@ function showTab(tab: "log" | "sessions") {
   if (tab === "log") log.goTo(timeline.t);
 }
 $("tab-log").addEventListener("click", () => showTab("log"));
+
+// Each panel can fill the page; Escape or its button puts it back.
+const icon = (points: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${points}</svg>`;
+const EXPAND = icon('<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>');
+const COLLAPSE = icon('<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>');
+const PANEL_NAMES: Record<string, string> = { log: "the log", map: "the map", routes: "the routes" };
+function paintMaxButtons() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".max")) {
+    const on = $("replay").dataset.max === button.dataset.panel;
+    const label = on ? "Restore all panels" : `Maximize ${PANEL_NAMES[button.dataset.panel ?? ""]}`;
+    button.setAttribute("aria-pressed", String(on));
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.innerHTML = on ? COLLAPSE : EXPAND;
+  }
+}
+paintMaxButtons();
+function maximize(panel: string) {
+  const main = $("replay");
+  if (main.dataset.max === panel || !panel) delete main.dataset.max;
+  else main.dataset.max = panel;
+  paintMaxButtons();
+  if (main.dataset.max === "log" || !main.dataset.max) log.goTo(timeline.t);
+}
+for (const button of document.querySelectorAll<HTMLButtonElement>(".max")) {
+  button.addEventListener("click", () => maximize(button.dataset.panel ?? ""));
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("replay").dataset.max) maximize("");
+});
 $("tab-sessions").addEventListener("click", () => showTab("sessions"));
 
 // The page's link always reopens this router, prefix and moment.
@@ -65,31 +96,72 @@ function openLink() {
   if (t) timeline.set(t);
 }
 
+// The clicked route, then each next router's best route to the same prefix, until
+// a router that is directly attached to it, has no route, or is already on the path.
+function pickedPath(t: number): Route[] {
+  const start = view.picked;
+  if (!start || !tables || start.received > t || (start.removed !== null && t >= start.removed)) return [];
+  const path = [start];
+  const seen = new Set([start.router]);
+  for (let next = start.from; next && !seen.has(next); ) {
+    seen.add(next);
+    const best = tables.bestAt(next, start.prefix, t);
+    if (!best) break;
+    path.push(best);
+    next = best.from;
+  }
+  return path;
+}
+
 function showRoutes() {
   if (!bundle || !tables) return;
   const t = timeline.t;
-  const router = bundle.topology.routers.find((r) => r.name === view.router);
   const known = tables.prefixes.includes(view.prefix);
   const best = view.prefix ? tables.bestFor(view.prefix, t) : [];
   map?.showFollowed(best);
   $("follow-note").hidden = !view.prefix || best.length > 0;
   $("follow-note").textContent = `No router has a route to ${view.prefix}${known ? " at this moment" : ""}.`;
-  $("router-as").textContent = router ? `${router.asn === null ? "" : `AS${router.asn} · `}${router.company}` : "";
+  // ISS-0019 UAT: with a filter, the panel shows every chosen router, each under its name.
+  const names = view.filter.length ? view.filter : [view.router];
+  const grouped = view.filter.length > 0;
+  const about = (name: string) => {
+    const r = bundle!.topology.routers.find((r) => r.name === name);
+    return r ? `${r.asn === null ? "" : `AS${r.asn} · `}${r.company}` : "";
+  };
+  const kernelText = (name: string) => {
+    const kernel = view.prefix ? tables!.kernelOf(name, view.prefix, t) : undefined;
+    return kernel ? `Kernel: ${kernel.change} at ${clock(kernel.t)}` : "";
+  };
+  $("router-label").hidden = grouped;
+  $("router-as").textContent = grouped ? "" : about(view.router);
+  $("routes-chosen").hidden = !grouped;
   $("routes-for").textContent = view.prefix ? `· ${view.prefix}` : "";
+  const cell = (text: string) => Object.assign(document.createElement("td"), { textContent: text });
   $("routes").replaceChildren(
-    ...tables.routesOf(view.router, view.prefix, t).map(({ route, best, routerId }) => {
-      const tr = document.createElement("tr");
-      tr.className = best ? "best" : "";
-      const from = document.createElement("td");
-      from.textContent = route.from ?? "directly attached";
-      if (best) from.append(" ", Object.assign(document.createElement("b"), { textContent: "best" }));
-      const cell = (text: string) => Object.assign(document.createElement("td"), { textContent: text });
-      tr.append(cell(route.prefix), from, cell(routerId ?? ""), cell(clock(route.received)));
-      return tr;
+    ...names.flatMap((name) => {
+      const rows = tables!.routesOf(name, view.prefix, t).map(({ route, best, routerId }) => {
+        const tr = document.createElement("tr");
+        tr.className = `${best ? "best" : ""}${route === view.picked ? " picked" : ""}`;
+        tr.addEventListener("click", () => {
+          view.picked = route === view.picked ? null : route;
+          showRoutes();
+        });
+        const from = cell(route.from ?? "directly attached");
+        if (best) from.append(" ", Object.assign(document.createElement("b"), { textContent: "best" }));
+        tr.append(cell(route.prefix), from, cell(routerId ?? ""), cell(clock(route.received)));
+        return tr;
+      });
+      if (!grouped) return rows;
+      const head = document.createElement("tr");
+      head.className = "group";
+      const th = Object.assign(document.createElement("th"), { colSpan: 4, textContent: `router-${name} ` });
+      th.append(Object.assign(document.createElement("small"), { textContent: [about(name), kernelText(name)].filter(Boolean).join(" · ") }));
+      head.append(th);
+      return [head, ...rows];
     }),
   );
-  const kernel = view.prefix ? tables.kernelOf(view.router, view.prefix, t) : undefined;
-  $("kernel").textContent = kernel ? `Kernel: ${kernel.change} at ${clock(kernel.t)}` : "";
+  $("kernel").textContent = grouped ? "" : kernelText(view.router);
+  map?.showPicked(pickedPath(t));
 }
 
 function setRouter(name: string) {
@@ -124,6 +196,7 @@ function setFilter(filter: string[]) {
   sessions?.show(filter);
   sessions?.goTo(timeline.t);
   showLog();
+  showRoutes();
 }
 
 const toggleRouter = (name: string) =>
@@ -152,7 +225,10 @@ const timeline = new Timeline(
     $("map-time").textContent = clock(t);
   },
 );
-log.onChoose = (line) => timeline.set(line.t);
+log.onChoose = (line) => {
+  setRouter(line.router);
+  timeline.set(line.t);
+};
 Object.assign(window, { replay: { timeline, get cy() { return map?.cy; } } }); // for tests
 
 function showEmpty(message: string) {
@@ -170,6 +246,7 @@ function showBundle(next: Bundle) {
   }
   hasReplay = true;
   bundle = next;
+  view.picked = null;
   $("empty").hidden = true;
   $("replay").hidden = false;
   $("timeline").hidden = false;
@@ -183,8 +260,9 @@ function showBundle(next: Bundle) {
   $("warnings").replaceChildren(
     ...warnings.map((text) => Object.assign(document.createElement("li"), { textContent: text })),
   );
-  map?.cy.destroy();
+  map?.destroy();
   map = new NetworkMap($("map"), bundle);
+  map.showTips($("map-tip"));
   map.onRouter((name) => {
     toggleRouter(name);
     setRouter(name);

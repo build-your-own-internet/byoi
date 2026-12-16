@@ -89,6 +89,37 @@ test("A router's routes", async () => {
   });
 }, 30000);
 
+test("Routes of every chosen router", async () => {
+  await withApp(z7Bundle, async (page) => {
+    await page.selectOption("#add-router", "a4");
+    await page.selectOption("#add-router", "c3");
+    const groups = await page.locator("#routes tr.group th").allInnerTexts();
+    expect(groups.map((g) => g.split(" ")[0])).toEqual(["router-a4", "router-c3"]);
+    expect(groups[0]).toContain("AS404");
+    const firsts = await page.locator("#routes tr").evaluateAll((trs) =>
+      trs.map((tr) => tr.className === "group" ? "group" : "route"));
+    expect(firsts[0]).toBe("group");
+    expect(firsts.filter((f) => f === "route").length).toBeGreaterThan(2);
+    expect(await page.locator("#router-label").isHidden()).toBe(true);
+  });
+}, 30000);
+
+test("Showing a route on the map", async () => {
+  await withApp(z7Bundle, async (page) => {
+    await page.evaluate((t) => replay.timeline.set(t), at("22:54:42.000"));
+    await follow(page, P);
+    await page.selectOption("#router", "z8");
+    await page.locator("#routes tr", { hasText: "z5" }).click();
+    const picked = () => page.evaluate(() => ({
+      edges: replay.cy.edges(".picked").map((e: any) => `${e.data("source")}>${e.data("target")}`).sort(),
+      routers: replay.cy.nodes(".picked").map((n: any) => n.id()),
+    }));
+    expect(await picked()).toEqual({ edges: ["z5>z7", "z8>z5"], routers: ["z7"] });
+    await page.locator("#routes tr", { hasText: "z5" }).click();
+    expect(await picked()).toEqual({ edges: [], routers: [] });
+  });
+}, 30000);
+
 test("Following a prefix", async () => {
   await withApp(z7Bundle, async (page) => {
     await page.evaluate((t) => replay.timeline.set(t), at("22:54:42.000"));
